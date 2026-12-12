@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python for biochemists</title>
+<meta name="claude:search" content="An interactive Python course for biochemistry students who already know Java, in seven lessons from basic syntax to NumPy, pandas, matplotlib, SciPy and Biopython. Each lesson has runnable examples and practice problems with a code editor that runs real Python in the browser and checks answers automatically. It looks like a clean scientific textbook with live code cells, similar to a Jupyter notebook or an online coding tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ec);--soft:light-dark(#4a5160,#a5acb8);
+--line:light-dark(#dfe3ea,#272d38);--panel:light-dark(#f5f7fa,#161a21);--code:light-dark(#f7f8fb,#12161c);
+--blue:light-dark(#0b4f8a,#5aa2e6);--blueband:light-dark(#0b4f8a,#0d2c4a);--red:light-dark(#c1121f,#ff6b72);
+--okbg:light-dark(#e8f1fa,#11263a);--nobg:light-dark(#fcebec,#3a1517);
+--kw:light-dark(#0b4f8a,#79b8ff);--str:light-dark(#a3122a,#ff9aa2);--num:light-dark(#8a4b00,#f5b86b);
+--com:light-dark(#6b7280,#7d8590);--def:light-dark(#10131a,#ffffff);--bi:light-dark(#6a3fa0,#c9a2ff);--sel:light-dark(#cfe0f3,#24415f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+a{color:var(--blue)}
+code,pre,.CodeMirror,textarea.fallback{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code{font-size:.86em;background:var(--panel);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+button,.btn{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] button.go{color:#08131f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.go{color:#08131f}}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+
+header.top{background:var(--blueband);color:#fff;padding-block:clamp(20px,3vw,32px)}
+header.top .in{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+header.top h1{font:700 clamp(32px,5vw,48px)/1.05 Literata,Georgia,serif;margin:0}
+header.top p{margin:8px 0 0;max-width:60ch;color:#d6e4f2;font-size:16px}
+.meter{font:500 14px/1.4 Inter,system-ui,sans-serif;min-width:240px;flex:0 1 320px}
+.meter b{font:700 28px/1 Literata,Georgia,serif;margin-right:6px}
+.track{height:8px;background:rgba(255,255,255,.22);border-radius:4px;margin:10px 0 8px;overflow:hidden}
+.track i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .4s}
+.pill{display:inline-flex;align-items:center;gap:8px}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:#f5c04a}
+.pill.ok::before{background:#7be0a0}.pill.bad::before{background:#ff6b72}
+
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);scrollbar-width:thin}
+nav.tabs a{flex:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;font:500 15px/1 Inter,system-ui,sans-serif;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent}
+nav.tabs a[aria-current]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs small{font-size:13px;color:var(--soft);background:var(--panel);padding:3px 7px;border-radius:10px}
+nav.tabs small.full{background:var(--okbg);color:var(--blue)}
+
+.lhead .in{display:grid;gap:12px 48px}
+.lhead .num{font:500 15px/1 Inter,system-ui,sans-serif;color:var(--red);margin:0}
+.lhead h2{font:700 clamp(32px,4.6vw,46px)/1.05 Literata,Georgia,serif;margin:6px 0 10px}
+.lhead p.sub{margin:0;color:var(--soft);max-width:62ch}
+.toc{display:flex;flex-wrap:wrap;gap:2px 22px;margin:8px 0 0;border-top:1px solid var(--line);padding:10px 0 0;padding:0;list-style:none;font:15px/1.4 Inter,system-ui,sans-serif}
+.toc a{text-decoration:none;display:inline-block;padding:6px 0}
+.toc a:hover{text-decoration:underline}
+.toc .pr a{color:var(--red);font-weight:600}
+
+article.body{padding-top:0}
+article.body .in>*{max-width:900px}
+article.body h3{font:700 clamp(23px,2.6vw,28px)/1.15 Literata,Georgia,serif;margin:44px 0 12px}
+article.body p,article.body li{max-width:70ch}
+table{border-collapse:collapse;font-size:15px;width:100%;margin:14px 0}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px/1.3 Inter,system-ui,sans-serif;color:var(--soft)}
+.tw{overflow-x:auto}
+
+.cell{border:1px solid var(--line);border-radius:10px;margin:16px 0;overflow:hidden;background:var(--code)}
+.cell .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);font:500 14px/1 Inter,system-ui,sans-serif;color:var(--soft)}
+.cell .cap button{min-height:36px;font-size:14px;padding:0 12px}
+.cell pre{padding:14px 16px;font-size:14px;line-height:1.55}
+.cell.static{background:var(--panel)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
+.bar .k{font:13px/1 Inter,system-ui,sans-serif;color:var(--soft);margin-left:auto}
+.CodeMirror{height:auto;font-size:14.5px;line-height:1.55;background:var(--code);color:var(--ink)}
+.CodeMirror-scroll{min-height:60px}
+.CodeMirror-gutters{background:var(--code);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--com)}
+.CodeMirror-cursor{border-left:2px solid var(--ink)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:var(--sel)}
+.CodeMirror-matchingbracket{color:var(--red)!important;font-weight:600}
+.cm-keyword{color:var(--kw);font-weight:600}.cm-string{color:var(--str)}.cm-number{color:var(--num)}
+.cm-comment{color:var(--com);font-style:italic}.cm-def{color:var(--def);font-weight:600}.cm-builtin{color:var(--bi)}
+.cm-variable-2{color:var(--kw)}.cm-meta{color:var(--bi)}.cm-operator{color:var(--ink)}
+textarea.fallback{display:block;width:100%;min-height:160px;border:0;padding:12px;font:15px/1.55 "JetBrains Mono",monospace;background:var(--code);color:var(--ink);resize:vertical}
+@media(max-width:600px){.CodeMirror,textarea.fallback{font-size:16px}}
+
+.out{border-top:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:15px}
+.out:empty{display:none}
+.out pre{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .none{color:var(--soft);font:14px Inter,system-ui,sans-serif}
+.out .run{display:flex;align-items:center;gap:12px;font:14px Inter,system-ui,sans-serif;color:var(--soft)}
+.out .run button{min-height:36px}
+.err{background:var(--nobg);border-radius:8px;padding:10px 12px;margin-top:8px}
+.err pre{color:var(--red)}
+.err p{margin:8px 0 0;font:15px/1.45 Inter,system-ui,sans-serif}
+.out img{display:block;max-width:100%;height:auto;margin-top:10px;background:#fff;border-radius:6px}
+.tests{list-style:none;margin:10px 0 0;padding:0;font:15px/1.45 Inter,system-ui,sans-serif}
+.tests li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tests li::before{content:"✓";color:var(--blue);font-weight:700}
+.tests li.no::before{content:"✗";color:var(--red)}
+.tests .why{grid-column:2;color:var(--soft);font-size:14px;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.verdict{margin:12px 0 0;font:600 16px/1.4 Inter,system-ui,sans-serif}
+.verdict.win{color:var(--blue)}
+
+section.practice{background:var(--panel);border-top:1px solid var(--line)}
+section.practice h2{font:700 clamp(30px,4vw,40px)/1.05 Literata,Georgia,serif;margin:0 0 6px}
+section.practice>.in>p{margin:0 0 8px;color:var(--soft);max-width:70ch}
+.prob{background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:24px 0;max-width:980px}
+.prob .ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:18px 20px 0}
+.prob h3{font:700 22px/1.2 Literata,Georgia,serif;margin:0}
+.prob h3 span{color:var(--red);margin-right:8px}
+.tag{font:500 14px/1 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:14px;background:var(--panel);color:var(--soft)}
+.tag.won{background:var(--okbg);color:var(--blue)}
+.prompt{padding:4px 20px 8px}
+.prompt p,.prompt li{max-width:72ch}
+.prob .cell{margin:0 12px 12px}
+.extra{margin:0 12px 12px;padding:12px 14px;border-radius:8px;background:var(--panel);font:15px/1.5 Inter,system-ui,sans-serif}
+.extra pre{margin-top:8px;font-size:14px;background:var(--code);padding:12px;border-radius:6px}
+.extra .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:980px;margin-top:32px}
+.pager a{display:block;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-decoration:none;font:500 15px/1.35 Inter,system-ui,sans-serif;flex:1 1 220px}
+.pager a small{display:block;color:var(--soft);font-size:13px}
+.pager a.nx{text-align:right}
+
+.play .in{display:grid;gap:24px}
+@media(min-width:1000px){.play .in{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
+.files{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--panel);font:15px/1.5 Inter,system-ui,sans-serif}
+.files h3{font:700 20px/1.2 Literata,Georgia,serif;margin:0 0 8px}
+.files ul{list-style:none;margin:0 0 12px;padding:0}
+.files li button{width:100%;text-align:left;margin:4px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.files li button small{color:var(--soft)}
+.files pre{max-height:320px;overflow:auto;background:var(--code);padding:10px;border-radius:6px;font-size:13px;margin-top:8px}
+.files label{display:block;margin-top:12px}
+.files input[type=file]{font-size:16px;margin-top:6px;max-width:100%}
+.note{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="in">
+    <div>
+      <h1>Python for biochemists</h1>
+      <p>Seven lessons from Java habits to Biopython. Every code cell runs real Python in your browser, and practice problems check your answers. Open this file in Chrome, Edge or Firefox; it needs an internet connection the first time each library loads.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div><b id="solved">0</b><span id="solvedOf">of 30 problems solved</span></div>
+      <div class="track"><i id="bar" style="width:0"></i></div>
+      <span class="pill" id="status">Starting Python…</span>
+    </div>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Lessons"></nav>
+<main id="main"></main>
+
+<script type="text/plain" id="harness">import sys, io, os, re, json, math, base64, builtins, linecache, traceback, warnings
+os.environ["MPLBACKEND"] = "AGG"
+warnings.filterwarnings("ignore", message=".*non-interactive.*")
+warnings.filterwarnings("ignore", message=".*FigureCanvasAgg.*")
+
+class _Cap(io.TextIOBase):
+    def __init__(self, limit=60000):
+        self.parts, self.n, self.limit = [], 0, limit
+    def writable(self):
+        return True
+    def write(self, s):
+        if self.n < self.limit:
+            self.parts.append(s[: self.limit - self.n])
+        self.n += len(s)
+        return len(s)
+    def text(self):
+        t = "".join(self.parts)
+        return t + ("\n... output cut off (too long) ..." if self.n > self.limit else "")
+
+def _no_input(*a, **k):
+    raise RuntimeError("input() can't read the keyboard on this page. "
+                       "Put the value in a variable instead, e.g. seq = \"ATGC\"")
+
+def _eq(a, b):
+    if isinstance(b, bool):
+        return isinstance(a, bool) and a == b
+    if isinstance(b, float) or (isinstance(a, float) and isinstance(b, int)):
+        try:
+            return math.isclose(float(a), float(b), rel_tol=1e-3, abs_tol=1e-9)
+        except Exception:
+            return False
+    if isinstance(b, (list, tuple)):
+        return isinstance(a, type(b)) and len(a) == len(b) and all(_eq(x, y) for x, y in zip(a, b))
+    if isinstance(b, dict):
+        return isinstance(a, dict) and set(a) == set(b) and all(_eq(a[k], b[k]) for k in b)
+    r = a == b
+    return bool(r.all()) if hasattr(r, "all") else bool(r)
+
+def _short(x):
+    s = repr(x)
+    return s if len(s) < 160 else s[:157] + "..."
+
+def _raises(fn, exc=Exception):
+    try:
+        fn()
+    except exc:
+        return True
+    except Exception:
+        return False
+    return False
+
+def _fmt(e):
+    if isinstance(e, SyntaxError):
+        return "".join(traceback.format_exception_only(type(e), e))
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<your code>"]
+    head = "Traceback (most recent call last):\n" + "".join(traceback.format_list(frames)) if frames else ""
+    return head + "".join(traceback.format_exception_only(type(e), e))
+
+def _hint(e, code):
+    n, m = type(e).__name__, str(e)
+    if n == "NameError":
+        for j, p in (("true", "True"), ("false", "False"), ("null", "None"),
+                     ("System", "print(...)"), ("String", "str"), ("this", "self")):
+            if f"'{j}'" in m:
+                return f"Python spells this {p}."
+        return ("Python can't find that name. Names are case-sensitive, and a variable or "
+                "function must be defined above the line that uses it.")
+    if n in ("IndentationError", "TabError"):
+        return ("Python uses indentation instead of braces. After a line ending in ':', "
+                "indent the block by 4 spaces, and keep it consistent.")
+    if n == "SyntaxError":
+        line = (getattr(e, "text", "") or "").strip()
+        if line.endswith("{") or line == "}":
+            return "Blocks start with ':' and indentation, not braces { }."
+        if "++" in code or re.search(r"\w--", code):
+            return "Python has no ++ or --. Write x += 1 or x -= 1."
+        if "&&" in code or "||" in code:
+            return "Python uses the words and / or / not instead of && / || / !."
+        if "else if" in code:
+            return "Python writes else if as elif."
+        if line.endswith("{") or line == "}":
+            return "Blocks start with ':' and indentation, not braces { }."
+        if re.match(r"(if|elif|else|for|while|def|class|try|except|with)\b", line) and not line.endswith(":"):
+            return "A line that starts a block (if, for, while, def, class...) must end with a colon ':'."
+        return None
+    if n == "TypeError" and "can only concatenate str" in m:
+        return "Python won't join text and numbers with +. Use an f-string, f\"Total: {x}\", or str(x)."
+    if n == "TypeError" and "missing 1 required positional argument: 'self'" in m:
+        return "You called a method on the class itself. Create an object first: p = Protein(...), then p.method()."
+    if n == "AttributeError" and "'str' object has no attribute 'length'" in m:
+        return "Use len(text) instead of text.length()."
+    if n == "AttributeError" and "has no attribute 'contains'" in m:
+        return "Use the in operator: \"ATG\" in seq."
+    hints = {
+        "IndexError": "An index is past the end. Valid indices run from 0 to len(x) - 1.",
+        "KeyError": "That key isn't in the dictionary (or that column isn't in the DataFrame). Check spelling and capitals.",
+        "ZeroDivisionError": "Something was divided by zero. Check for empty input, such as len(seq) == 0.",
+        "ModuleNotFoundError": "That library isn't available on this page.",
+        "FileNotFoundError": "No file with that name. The sample files are: " + ", ".join(sorted(os.listdir("."))),
+        "RecursionError": "A function keeps calling itself without stopping.",
+    }
+    return hints.get(n)
+
+def _tests(ns, tests, stdout):
+    ns["_stdout"] = stdout
+    ns["_raises"] = _raises
+    ns["_plt"] = sys.modules.get("matplotlib.pyplot")
+    ns["_np"] = sys.modules.get("numpy")
+    out = []
+    for t in tests:
+        r = {"d": t["d"]}
+        try:
+            if "t" in t:
+                r["ok"] = bool(eval(t["t"], ns))
+                if not r["ok"] and "f" in t:
+                    r["why"] = t["f"]
+            else:
+                got, exp = eval(t["c"], ns), eval(t["e"], ns)
+                r["ok"] = _eq(got, exp)
+                if not r["ok"]:
+                    r["why"] = f"{t['c']} returned {_short(got)}, expected {_short(exp)}"
+        except Exception as e:
+            r["ok"] = False
+            r["why"] = f"{type(e).__name__}: {e}"
+        out.append(r)
+    return out
+
+def _run(code, tests_json):
+    tests = json.loads(tests_json)
+    res = {"out": "", "error": None, "hint": None, "tests": [], "images": []}
+    cap, real = _Cap(), (sys.stdout, sys.stderr)
+    ns = {"__name__": "__main__"}
+    linecache.cache["<your code>"] = (len(code), None, code.splitlines(True), "<your code>")
+    old_input, builtins.input = builtins.input, _no_input
+    sys.stdout = sys.stderr = cap
+    try:
+        exec(compile(code, "<your code>", "exec"), ns)
+    except BaseException as e:
+        res["error"], res["hint"] = _fmt(e), _hint(e, code)
+    finally:
+        sys.stdout, sys.stderr = real
+        builtins.input = old_input
+    res["out"] = cap.text()
+    if tests:
+        if res["error"] is None:
+            sys.stdout = sys.stderr = _Cap()
+            try:
+                res["tests"] = _tests(ns, tests, res["out"])
+            finally:
+                sys.stdout, sys.stderr = real
+        else:
+            res["tests"] = [{"d": t["d"], "ok": False, "why": "Not checked: fix the error first."} for t in tests]
+    plt = sys.modules.get("matplotlib.pyplot")
+    if plt is not None:
+        for num in plt.get_fignums():
+            b = io.BytesIO()
+            plt.figure(num).savefig(b, format="png", dpi=110, bbox_inches="tight")
+            res["images"].append(base64.b64encode(b.getvalue()).decode())
+        plt.close("all")
+    return json.dumps(res)
+</script>
+<script type="application/json" id="course">[{"id": "lesson-1", "title": "From Java to Python", "sub": "Syntax, types, strings, loops, lists, dictionaries and functions, compared with what you know from AP CS A.", "blocks": [["h", "The same program in both languages"], ["code", "public class Main {\n    public static void main(String[] args) {\n        int count = 5;\n        if (count > 3) {\n            System.out.println(\"Count is \" + count);\n        }\n    }\n}", "Java"], ["ex", "count = 5\nif count > 3:\n    print(\"Count is\", count)"], ["p", "<p>Press <b>Run<\/b> (or Ctrl+Enter) on any Python example. You can edit an example and run it again, and <b>Reset<\/b> puts it back.<\/p>\n<table><thead><tr><th>Java<\/th><th>Python<\/th><\/tr><\/thead><tbody>\n<tr><td>Everything lives in a class with <code>main<\/code><\/td><td>The file runs top to bottom; no class needed<\/td><\/tr>\n<tr><td><code>{ }<\/code> mark blocks<\/td><td>Indentation marks blocks (4 spaces), after a line ending in <code>:<\/code><\/td><\/tr>\n<tr><td><code>;<\/code> ends statements<\/td><td>No semicolons<\/td><\/tr>\n<tr><td><code>int count = 5;<\/code><\/td><td><code>count = 5<\/code>, with no type declared<\/td><\/tr>\n<tr><td><code>System.out.println(x)<\/code><\/td><td><code>print(x)<\/code><\/td><\/tr>\n<\/tbody><\/table>\n<p>Indentation is syntax in Python. In Java it is only style.<\/p>"], ["h", "Variables and types"], ["p", "<p>Python is <b>dynamically typed<\/b>: values have types, variables don't. The same name can hold an int and later a string. <code>type()<\/code> tells you what a value is.<\/p>"], ["ex", "temperature = 37        # int\nph = 7.4                # float (like double)\nenzyme = \"lysozyme\"     # str: single or double quotes\nis_active = True        # bool: capital T and F\nresult = None           # Python's null\n\nprint(type(ph))\nprint(type(enzyme))\n\ntemperature = \"warm\"    # legal: the name now holds a str\nprint(temperature)"], ["h", "Operators: where Java habits break"], ["p", "<table><thead><tr><th>Java<\/th><th>Python<\/th><th>Note<\/th><\/tr><\/thead><tbody>\n<tr><td><code>&amp;&amp; || !<\/code><\/td><td><code>and or not<\/code><\/td><td>Words, not symbols<\/td><\/tr>\n<tr><td><code>true false null<\/code><\/td><td><code>True False None<\/code><\/td><td>Capitalized<\/td><\/tr>\n<tr><td><code>x++<\/code><\/td><td><code>x += 1<\/code><\/td><td>No <code>++<\/code> or <code>--<\/code><\/td><\/tr>\n<tr><td><code>7 / 2<\/code> gives 3<\/td><td><code>7 / 2<\/code> gives 3.5<\/td><td><code>/<\/code> always gives a float<\/td><\/tr>\n<tr><td>int division<\/td><td><code>7 // 2<\/code> gives 3<\/td><td><code>//<\/code> floors: <code>-7 // 2<\/code> is -4<\/td><\/tr>\n<tr><td><code>Math.pow(2, 10)<\/code><\/td><td><code>2 ** 10<\/code><\/td><td>Exponent operator<\/td><\/tr>\n<tr><td><code>s1.equals(s2)<\/code><\/td><td><code>s1 == s2<\/code><\/td><td><code>==<\/code> compares content<\/td><\/tr>\n<tr><td><code>c ? a : b<\/code><\/td><td><code>a if c else b<\/code><\/td><td>Ternary<\/td><\/tr>\n<\/tbody><\/table>"], ["ex", "print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)\n\na = \"ATG\"\nb = \"AT\" + \"G\"\nprint(a == b)            # True: no .equals() needed\n\nph = 8.1\nlabel = \"basic\" if ph > 7 else \"acidic or neutral\"\nprint(label)\n\nn = 0\nn += 1                   # n++ doesn't exist\nprint(n > 0 and not False)"], ["h", "Strings and slicing"], ["p", "<p><code>len()<\/code> works on strings, lists and dictionaries alike. Slicing <code>s[start:end]<\/code> works like <code>substring(start, end)<\/code>: the end is excluded. Negative indices count from the end, and a step of -1 reverses.<\/p>"], ["ex", "dna = \"ATGCGTACGTTAG\"\n\nprint(len(dna))          # 13\nprint(dna[0], dna[-1])   # first and last base\nprint(dna[0:3])          # 'ATG': first codon\nprint(dna[3:6])          # 'CGT': second codon\nprint(dna[10:])          # from index 10 to the end\nprint(dna[::-1])         # reversed\nprint(dna.count(\"G\"), dna.find(\"CGT\"), \"TAG\" in dna)\nprint(dna.lower())"], ["p", "<p><b>f-strings<\/b> are Python's main formatting tool. Put <code>f<\/code> before the quotes and expressions inside <code>{ }<\/code>. <code>:.1f<\/code> means one decimal place, like <code>printf(\"%.1f\")<\/code>.<\/p>"], ["ex", "protein = \"hemoglobin\"\nmass = 64458.123\nprint(f\"{protein} has a mass of {mass:.1f} Da\")\nprint(f\"{protein.upper()} has {len(protein)} letters\")"], ["h", "Decisions and loops"], ["p", "<p>Python writes <code>else if<\/code> as <code>elif<\/code>. Its <code>for<\/code> loop is Java's for-each loop; to count, loop over <code>range()<\/code>. Use <code>enumerate()<\/code> when you need the index and the item.<\/p>"], ["ex", "ph = 6.2\nif ph < 7:\n    print(\"acidic\")\nelif ph == 7:\n    print(\"neutral\")\nelse:\n    print(\"basic\")\n\nfor base in \"ATGC\":            # for (char base : ...)\n    print(base, end=\" \")\nprint()\n\nfor i in range(0, 12, 3):      # start, stop (excluded), step\n    print(i, end=\" \")\nprint()\n\nfor i, base in enumerate(\"ATG\"):\n    print(f\"position {i}: {base}\")\n\nconcentration = 100.0\ndilutions = 0\nwhile concentration > 1:\n    concentration /= 10\n    dilutions += 1\nprint(dilutions, \"ten-fold dilutions\")"], ["h", "Lists and dictionaries"], ["p", "<p>A <b>list<\/b> replaces both arrays and <code>ArrayList<\/code>. A <b>dictionary<\/b> replaces <code>HashMap<\/code>. You'll use dictionaries constantly for lookup tables: codons, base pairs, residue masses.<\/p>"], ["ex", "amino_acids = [\"Ala\", \"Gly\", \"Ser\"]\namino_acids.append(\"Cys\")          # .add()\namino_acids.remove(\"Gly\")          # remove by value\nprint(amino_acids, len(amino_acids), amino_acids[-1])\nprint(\"Ser\" in amino_acids)\n\ncomplement = {\"A\": \"T\", \"T\": \"A\", \"G\": \"C\", \"C\": \"G\"}\nprint(complement[\"G\"])             # map.get(\"G\")\ncomplement[\"N\"] = \"N\"              # map.put(\"N\", \"N\")\nprint(\"N\" in complement)           # containsKey\nfor base, partner in complement.items():\n    print(base, \"pairs with\", partner)\n\npoint = (3.2, 1.5, -0.7)           # tuple: a list that can't change\nunique = set(\"ATTAGA\")             # set: no duplicates\nprint(point[0], unique)"], ["h", "Functions"], ["p", "<p><code>def<\/code> replaces <code>public static &lt;type&gt;<\/code>. There are no declared parameter or return types. A function can return several values at once, and default arguments replace most method overloading. The string under the <code>def<\/code> line is a docstring, Python's Javadoc.<\/p>"], ["ex", "def gc_ratio(seq):\n    \"\"\"Return the fraction of G and C bases.\"\"\"\n    return (seq.count(\"G\") + seq.count(\"C\")) / len(seq)\n\ndef min_max(values):\n    return min(values), max(values)\n\ndef dilute(conc, factor=10):\n    return conc / factor\n\nprint(gc_ratio(\"ATGCGC\"))\nlow, high = min_max([4.2, 7.1, 5.5])\nprint(low, high)\nprint(dilute(100), dilute(100, factor=2))"]], "problems": [{"id": "1.1", "title": "Fix the Java habits", "prompt": "<p>Someone who just switched from Java wrote this. Fix it so it runs. <code>has_start(seq)<\/code> should return <code>True<\/code> if the sequence contains <code>ATG<\/code> <b>and<\/b> is at least 6 bases long, otherwise <code>False<\/code>.<\/p>", "starter": "def has_start(seq) {\n    if (seq.length() >= 6 && seq.contains(\"ATG\")) {\n        return true;\n    }\n    return false;\n}\n\nprint(has_start(\"CCATGGA\"))\n", "hint": "Replace the braces with a colon and indentation, use len(seq), the in operator, and, and capital-T True / capital-F False.", "solution": "def has_start(seq):\n    if len(seq) >= 6 and \"ATG\" in seq:\n        return True\n    return False\n\nprint(has_start(\"CCATGGA\"))\n", "tests": [{"d": "Long sequence with ATG", "c": "has_start(\"CCATGGA\")", "e": "True"}, {"d": "Too short, even with ATG", "c": "has_start(\"ATG\")", "e": "False"}, {"d": "Long but no ATG", "c": "has_start(\"CCCGGGTTT\")", "e": "False"}]}, {"id": "1.2", "title": "GC content", "prompt": "<p>Write <code>gc_percent(seq)<\/code> that returns the percentage of G and C bases, rounded to 1 decimal place with <code>round(x, 1)<\/code>.<\/p><p><code>gc_percent(\"ATGCGC\")<\/code> → <code>66.7<\/code><\/p>", "starter": "def gc_percent(seq):\n    # your code here\n    pass\n\nprint(gc_percent(\"ATGCGC\"))\n", "hint": "Count G and C with seq.count(), divide by len(seq), multiply by 100, then round(value, 1).", "solution": "def gc_percent(seq):\n    gc = seq.count(\"G\") + seq.count(\"C\")\n    return round(gc / len(seq) * 100, 1)\n\nprint(gc_percent(\"ATGCGC\"))\n", "tests": [{"d": "ATGCGC", "c": "gc_percent(\"ATGCGC\")", "e": "66.7"}, {"d": "No G or C", "c": "gc_percent(\"ATAT\")", "e": "0.0"}, {"d": "All G and C", "c": "gc_percent(\"GGCC\")", "e": "100.0"}, {"d": "Half and half", "c": "gc_percent(\"AGCTTAGC\")", "e": "50.0"}]}, {"id": "1.3", "title": "Nucleotide counter", "prompt": "<p>Write <code>count_bases(seq)<\/code> that returns a dictionary with counts of A, T, G and C. Always include all four keys, even when a count is 0, and accept lowercase input.<\/p><p><code>count_bases(\"AATGC\")<\/code> → <code>{'A': 2, 'T': 1, 'G': 1, 'C': 1}<\/code><\/p>", "starter": "def count_bases(seq):\n    counts = {\"A\": 0, \"T\": 0, \"G\": 0, \"C\": 0}\n    # your code here\n    return counts\n\nprint(count_bases(\"AATGC\"))\n", "hint": "Convert with seq.upper(), loop over the bases, and add 1 to counts[base] for each.", "solution": "def count_bases(seq):\n    counts = {\"A\": 0, \"T\": 0, \"G\": 0, \"C\": 0}\n    for base in seq.upper():\n        if base in counts:\n            counts[base] += 1\n    return counts\n\nprint(count_bases(\"AATGC\"))\n", "tests": [{"d": "AATGC", "c": "count_bases(\"AATGC\")", "e": "{'A': 2, 'T': 1, 'G': 1, 'C': 1}"}, {"d": "Missing bases count as 0", "c": "count_bases(\"GGG\")", "e": "{'A': 0, 'T': 0, 'G': 3, 'C': 0}"}, {"d": "Lowercase input", "c": "count_bases(\"aatgc\")", "e": "{'A': 2, 'T': 1, 'G': 1, 'C': 1}"}]}, {"id": "1.4", "title": "Split into codons", "prompt": "<p>Write <code>to_codons(seq)<\/code> that returns a list of 3-letter codons, ignoring leftover bases at the end.<\/p><p><code>to_codons(\"ATGCGTAC\")<\/code> → <code>['ATG', 'CGT']<\/code><\/p>", "starter": "def to_codons(seq):\n    codons = []\n    # your code here\n    return codons\n\nprint(to_codons(\"ATGCGTAC\"))\n", "hint": "Loop with range(0, len(seq) - 2, 3) and append seq[i:i+3].", "solution": "def to_codons(seq):\n    codons = []\n    for i in range(0, len(seq) - 2, 3):\n        codons.append(seq[i:i + 3])\n    return codons\n\nprint(to_codons(\"ATGCGTAC\"))\n", "tests": [{"d": "Two leftover bases dropped", "c": "to_codons(\"ATGCGTAC\")", "e": "['ATG', 'CGT']"}, {"d": "Exact multiple of 3", "c": "to_codons(\"ATGCGTACG\")", "e": "['ATG', 'CGT', 'ACG']"}, {"d": "Too short for a codon", "c": "to_codons(\"AT\")", "e": "[]"}]}, {"id": "1.5", "title": "Find the open reading frame", "prompt": "<p>Write <code>find_orf(seq)<\/code>: find the first <code>ATG<\/code>, then return the codons from there up to and including the first stop codon (<code>TAA<\/code>, <code>TAG<\/code> or <code>TGA<\/code>). Return an empty list if there is no ATG, or no stop codon after it. <code>to_codons<\/code> is provided.<\/p><p><code>find_orf(\"CCATGAAATTTTAGCC\")<\/code> → <code>['ATG', 'AAA', 'TTT', 'TAG']<\/code><\/p>", "starter": "def to_codons(seq):\n    return [seq[i:i + 3] for i in range(0, len(seq) - 2, 3)]\n\ndef find_orf(seq):\n    # your code here\n    pass\n\nprint(find_orf(\"CCATGAAATTTTAGCC\"))\n", "hint": "start = seq.find(\"ATG\"); if it's -1 return []. Loop over to_codons(seq[start:]), appending each codon; return the list as soon as you append a stop codon. If the loop ends, return [].", "solution": "def to_codons(seq):\n    return [seq[i:i + 3] for i in range(0, len(seq) - 2, 3)]\n\ndef find_orf(seq):\n    start = seq.find(\"ATG\")\n    if start == -1:\n        return []\n    orf = []\n    for codon in to_codons(seq[start:]):\n        orf.append(codon)\n        if codon in (\"TAA\", \"TAG\", \"TGA\"):\n            return orf\n    return []\n\nprint(find_orf(\"CCATGAAATTTTAGCC\"))\n", "tests": [{"d": "Example from the prompt", "c": "find_orf(\"CCATGAAATTTTAGCC\")", "e": "['ATG', 'AAA', 'TTT', 'TAG']"}, {"d": "Stop right after the start", "c": "find_orf(\"TTATGTGAATG\")", "e": "['ATG', 'TGA']"}, {"d": "No ATG", "c": "find_orf(\"CCCGGGTAA\")", "e": "[]"}, {"d": "ATG but no stop", "c": "find_orf(\"ATGAAACCC\")", "e": "[]"}]}]}, {"id": "lesson-2", "title": "Comprehensions, dictionaries and files", "sub": "Write loops in one line, use dictionaries well, read FASTA and CSV files, and handle errors.", "blocks": [["h", "List comprehensions"], ["p", "<p>A comprehension builds a list in one expression: <code>[expression for item in iterable if condition]<\/code>. It replaces the common pattern of making an empty list and appending in a loop.<\/p>"], ["ex", "masses = [89.1, 75.1, 105.1, 121.2, 146.2]\n\n# loop version\nheavy = []\nfor m in masses:\n    if m > 100:\n        heavy.append(m)\nprint(heavy)\n\n# comprehension version\nprint([m for m in masses if m > 100])\nprint([round(m / 1000, 3) for m in masses])     # Da to kDa\nprint([base for base in \"ATGNNCGA\" if base != \"N\"])\n\ncodons = [\"ATG\", \"GCT\", \"TAA\"]\nprint([c.lower() for c in codons])"], ["h", "Dictionary and set comprehensions"], ["p", "<p>The same idea makes dictionaries and sets. <code>dict.get(key, default)<\/code> returns a default instead of raising <code>KeyError<\/code>, and <code>sorted(d, key=d.get)<\/code> sorts keys by their values.<\/p>"], ["ex", "hydropathy = {\"I\": 4.5, \"V\": 4.2, \"L\": 3.8, \"K\": -3.9, \"R\": -4.5, \"D\": -3.5}\n\nhydrophobic = {aa: h for aa, h in hydropathy.items() if h > 0}\nprint(hydrophobic)\n\nprint(hydropathy.get(\"W\", 0.0))          # W isn't in the dict\nprint(sorted(hydropathy, key=hydropathy.get))\n\nsquares = {n: n ** 2 for n in range(1, 5)}\nprint(squares)\nprint({len(c) for c in [\"ATG\", \"GC\", \"TAA\"]})   # set comprehension\n\n# counting with get()\ncounts = {}\nfor aa in \"MKKLLVK\":\n    counts[aa] = counts.get(aa, 0) + 1\nprint(counts)"], ["h", "String tools"], ["ex", "line = \"  sample_7,  0.412 , 25 uM \\n\"\nprint(repr(line.strip()))                 # trim whitespace and newline\nparts = [p.strip() for p in line.split(\",\")]\nprint(parts)\nprint(float(parts[1]) * 2)\n\nprint(\"-\".join([\"ATG\", \"GCT\", \"TAA\"]))    # list to string\nprint(\"ATGU\".replace(\"U\", \"T\"))\nprint(\"ATG GCT\".split())                   # split on whitespace\nprint(\">seq1 demo\".startswith(\">\"), \"data.csv\".endswith(\".csv\"))"], ["h", "Reading files"], ["p", "<p>This page has sample files you can open: <code>sequences.fasta<\/code>, <code>standards.csv<\/code>, <code>kinetics.csv<\/code>, <code>growth.csv<\/code>, <code>assay.csv<\/code> and <code>mini.pdb<\/code>. You can view them in the Playground. <code>with open(...)<\/code> closes the file for you when the block ends, like Java's try-with-resources.<\/p>"], ["ex", "with open(\"standards.csv\") as f:\n    for line in f:\n        print(line.strip())\n\n# read the numbers into lists\nconcs, absorb = [], []\nwith open(\"standards.csv\") as f:\n    next(f)                          # skip the header line\n    for line in f:\n        c, a = line.strip().split(\",\")\n        concs.append(float(c))\n        absorb.append(float(a))\nprint(concs)\nprint(absorb)"], ["p", "<p>The <code>csv<\/code> module handles quoting and commas inside fields. <code>csv.DictReader<\/code> gives each row as a dictionary keyed by the header.<\/p>"], ["ex", "import csv\n\nwith open(\"assay.csv\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"condition\"], float(row[\"activity\"]))"], ["h", "Writing files"], ["ex", "results = {\"sample_A\": 0.412, \"sample_B\": 0.587}\n\nwith open(\"results.csv\", \"w\") as f:\n    f.write(\"sample,absorbance\\n\")\n    for name, value in results.items():\n        f.write(f\"{name},{value}\\n\")\n\nwith open(\"results.csv\") as f:\n    print(f.read())"], ["h", "Handling errors"], ["p", "<p><code>try/except<\/code> works like Java's try/catch. Use <code>raise<\/code> (Java's <code>throw<\/code>) to report bad input. Python has no checked exceptions, so nothing forces you to declare them.<\/p>"], ["ex", "def parse_conc(text):\n    try:\n        return float(text)\n    except ValueError:\n        print(f\"could not read {text!r}\")\n        return None\n\nprint(parse_conc(\"0.25\"))\nprint(parse_conc(\"n/a\"))\n\ndef molarity(moles, liters):\n    if liters <= 0:\n        raise ValueError(\"volume must be positive\")\n    return moles / liters\n\ntry:\n    molarity(0.1, 0)\nexcept ValueError as e:\n    print(\"Error:\", e)"], ["h", "Built-ins worth knowing"], ["ex", "names = [\"std1\", \"std2\", \"std3\"]\nvalues = [0.11, 0.42, 0.25]\n\nfor name, v in zip(names, values):        # walk two lists together\n    print(name, v)\n\nprint(sum(values), max(values), min(values))\nprint(sorted(values, reverse=True))\npairs = sorted(zip(names, values), key=lambda p: p[1])\nprint(pairs)                              # sorted by value\nprint(any(v > 0.4 for v in values), all(v > 0 for v in values))"]], "problems": [{"id": "2.1", "title": "Build a codon table and translate", "prompt": "<p>The standard genetic code can be written as one 64-letter string. Using the variables given, build <code>codon_table<\/code> with a <b>dictionary comprehension<\/b> (codon → one-letter amino acid, <code>*<\/code> for stop). Then write <code>translate(seq)<\/code> that reads codons from the start and returns the protein string, stopping at the first stop codon (not included).<\/p><p><code>translate(\"ATGGCTTAA\")<\/code> → <code>'MA'<\/code><\/p>", "starter": "bases = \"TCAG\"\namino = \"FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG\"\ncodons = [a + b + c for a in bases for b in bases for c in bases]\n\ncodon_table = {}   # replace with a dict comprehension using zip(codons, amino)\n\ndef translate(seq):\n    # your code here\n    pass\n\nprint(len(codon_table), codon_table.get(\"ATG\"))\nprint(translate(\"ATGGCTTAA\"))\n", "hint": "codon_table = {c: aa for c, aa in zip(codons, amino)}. In translate, loop i over range(0, len(seq) - 2, 3); look up seq[i:i+3]; return the protein when it's '*'; otherwise add the letter.", "solution": "bases = \"TCAG\"\namino = \"FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG\"\ncodons = [a + b + c for a in bases for b in bases for c in bases]\n\ncodon_table = {c: aa for c, aa in zip(codons, amino)}\n\ndef translate(seq):\n    protein = \"\"\n    for i in range(0, len(seq) - 2, 3):\n        aa = codon_table[seq[i:i + 3]]\n        if aa == \"*\":\n            break\n        protein += aa\n    return protein\n\nprint(len(codon_table), codon_table.get(\"ATG\"))\nprint(translate(\"ATGGCTTAA\"))\n", "tests": [{"d": "Table has all 64 codons", "c": "len(codon_table)", "e": "64"}, {"d": "TGG codes for tryptophan", "c": "codon_table[\"TGG\"]", "e": "'W'"}, {"d": "ATGGCTTAA", "c": "translate(\"ATGGCTTAA\")", "e": "'MA'"}, {"d": "Stops at TAG", "c": "translate(\"ATGTTTGGGTGGTAGCCC\")", "e": "'MFGW'"}, {"d": "No stop: translate to the end", "c": "translate(\"ATGAAAGA\")", "e": "'MK'"}]}, {"id": "2.2", "title": "Protein molecular weight", "prompt": "<p>Write <code>molecular_weight(protein)<\/code>: the sum of the average residue masses (given) plus one water (18.015 Da), rounded to 2 decimals. Use a comprehension or generator inside <code>sum()<\/code>.<\/p>", "starter": "residue_mass = {\n    \"A\": 71.08, \"R\": 156.19, \"N\": 114.10, \"D\": 115.09, \"C\": 103.14,\n    \"E\": 129.12, \"Q\": 128.13, \"G\": 57.05, \"H\": 137.14, \"I\": 113.16,\n    \"L\": 113.16, \"K\": 128.17, \"M\": 131.19, \"F\": 147.18, \"P\": 97.12,\n    \"S\": 87.08, \"T\": 101.10, \"W\": 186.21, \"Y\": 163.18, \"V\": 99.13,\n}\nWATER = 18.015\n\ndef molecular_weight(protein):\n    # your code here\n    pass\n\nprint(molecular_weight(\"MKWVTFISLL\"))\n", "hint": "return round(sum(residue_mass[aa] for aa in protein) + WATER, 2)", "solution": "residue_mass = {\n    \"A\": 71.08, \"R\": 156.19, \"N\": 114.10, \"D\": 115.09, \"C\": 103.14,\n    \"E\": 129.12, \"Q\": 128.13, \"G\": 57.05, \"H\": 137.14, \"I\": 113.16,\n    \"L\": 113.16, \"K\": 128.17, \"M\": 131.19, \"F\": 147.18, \"P\": 97.12,\n    \"S\": 87.08, \"T\": 101.10, \"W\": 186.21, \"Y\": 163.18, \"V\": 99.13,\n}\nWATER = 18.015\n\ndef molecular_weight(protein):\n    return round(sum(residue_mass[aa] for aa in protein) + WATER, 2)\n\nprint(molecular_weight(\"MKWVTFISLL\"))\n", "tests": [{"d": "Single glycine", "c": "molecular_weight(\"G\")", "e": "75.07"}, {"d": "MKWVTFISLL", "c": "molecular_weight(\"MKWVTFISLL\")", "e": "1237.56"}, {"d": "Rounded to 2 decimals", "t": "molecular_weight(\"ACDEFGHIKLMNPQRSTVWY\") == round(molecular_weight(\"ACDEFGHIKLMNPQRSTVWY\"), 2)"}]}, {"id": "2.3", "title": "Read a FASTA file", "prompt": "<p>Write <code>read_fasta(filename)<\/code> that returns a dictionary mapping each sequence's ID (the first word after <code>&gt;<\/code>) to its full sequence. Sequences in <code>sequences.fasta<\/code> span several lines, so join them.<\/p><p><code>read_fasta(\"sequences.fasta\")[\"sample_3\"]<\/code> → <code>'ATATTTAAATTATGCCCGGGCCCGGGTAGCCAT'<\/code><\/p>", "starter": "def read_fasta(filename):\n    seqs = {}\n    current = None\n    with open(filename) as f:\n        for line in f:\n            line = line.strip()\n            # your code here\n    return seqs\n\nfor name, seq in read_fasta(\"sequences.fasta\").items():\n    print(name, len(seq))\n", "hint": "If the line starts with '>', set current = line[1:].split()[0] and seqs[current] = \"\". Otherwise (and if the line isn't empty) add the line to seqs[current].", "solution": "def read_fasta(filename):\n    seqs = {}\n    current = None\n    with open(filename) as f:\n        for line in f:\n            line = line.strip()\n            if line.startswith(\">\"):\n                current = line[1:].split()[0]\n                seqs[current] = \"\"\n            elif line:\n                seqs[current] += line\n    return seqs\n\nfor name, seq in read_fasta(\"sequences.fasta\").items():\n    print(name, len(seq))\n", "tests": [{"d": "Three sequences found", "c": "sorted(read_fasta(\"sequences.fasta\"))", "e": "['sample_1', 'sample_2', 'sample_3']"}, {"d": "Multi-line sequence joined", "c": "read_fasta(\"sequences.fasta\")[\"sample_3\"]", "e": "'ATATTTAAATTATGCCCGGGCCCGGGTAGCCAT'"}, {"d": "sample_1 has 61 bases", "c": "len(read_fasta(\"sequences.fasta\")[\"sample_1\"])", "e": "61"}]}, {"id": "2.4", "title": "Clean messy readings", "prompt": "<p>Instrument exports often contain junk. Write <code>clean_values(texts)<\/code> that converts each string to a float and skips any that can't be converted, using <code>try/except<\/code>.<\/p><p><code>clean_values([\"0.5\", \"n/a\", \" 1.25 \", \"\", \"OVER\"])<\/code> → <code>[0.5, 1.25]<\/code><\/p>", "starter": "def clean_values(texts):\n    values = []\n    # your code here\n    return values\n\nprint(clean_values([\"0.5\", \"n/a\", \" 1.25 \", \"\", \"OVER\"]))\n", "hint": "Loop over texts; inside try, append float(t); in except ValueError, do nothing (pass). float() already ignores surrounding spaces.", "solution": "def clean_values(texts):\n    values = []\n    for t in texts:\n        try:\n            values.append(float(t))\n        except ValueError:\n            pass\n    return values\n\nprint(clean_values([\"0.5\", \"n/a\", \" 1.25 \", \"\", \"OVER\"]))\n", "tests": [{"d": "Example from the prompt", "c": "clean_values([\"0.5\", \"n/a\", \" 1.25 \", \"\", \"OVER\"])", "e": "[0.5, 1.25]"}, {"d": "All valid", "c": "clean_values([\"1\", \"2\", \"3e-3\"])", "e": "[1.0, 2.0, 0.003]"}, {"d": "Nothing valid", "c": "clean_values([\"-\", \"?\"])", "e": "[]"}]}]}, {"id": "lesson-3", "title": "Classes and objects", "sub": "Python's object model compared with Java: __init__, self, special methods, inheritance and dataclasses.", "blocks": [["h", "A class in each language"], ["code", "public class Protein {\n    private String name;\n    private String sequence;\n\n    public Protein(String name, String sequence) {\n        this.name = name;\n        this.sequence = sequence;\n    }\n    public int length() { return sequence.length(); }\n}\n\nProtein p = new Protein(\"demo\", \"MKTAYIAK\");", "Java"], ["ex", "class Protein:\n    def __init__(self, name, sequence):\n        self.name = name\n        self.sequence = sequence\n\n    def length(self):\n        return len(self.sequence)\n\np = Protein(\"demo\", \"MKTAYIAK\")      # no 'new'\nprint(p.name, p.length())"], ["p", "<ul>\n<li><code>__init__<\/code> is the constructor. Fields are created by assigning to <code>self.x<\/code>; there are no field declarations.<\/li>\n<li><code>self<\/code> is Java's <code>this<\/code>, but you must write it as the first parameter of every method.<\/li>\n<li>Nothing is private. A leading underscore, <code>self._cache<\/code>, means “internal, please don't touch” by convention.<\/li>\n<li>Getters and setters are usually skipped: read <code>p.name<\/code> directly.<\/li>\n<\/ul>"], ["h", "Special methods"], ["p", "<p>Methods named <code>__like_this__<\/code> (“dunder” methods) hook into Python syntax. <code>__str__<\/code> is <code>toString()<\/code>, <code>__eq__<\/code> is <code>equals()<\/code>, and <code>__len__<\/code> makes <code>len(obj)<\/code> work. <code>__repr__<\/code> is the developer-facing version, shown in lists and the console.<\/p>"], ["ex", "class Peptide:\n    def __init__(self, sequence):\n        self.sequence = sequence.upper()\n\n    def __str__(self):\n        return f\"Peptide {self.sequence}\"\n\n    def __repr__(self):\n        return f\"Peptide({self.sequence!r})\"\n\n    def __len__(self):\n        return len(self.sequence)\n\n    def __eq__(self, other):\n        return isinstance(other, Peptide) and self.sequence == other.sequence\n\na = Peptide(\"gly\")\nprint(a)                    # uses __str__\nprint([a, Peptide(\"ALA\")])  # lists use __repr__\nprint(len(a), a == Peptide(\"GLY\"))"], ["h", "Class attributes and properties"], ["p", "<p>A variable assigned in the class body is shared by all instances, like a Java <code>static<\/code> field. <code>@property<\/code> makes a method read like an attribute, so you can compute a value without changing how callers use it.<\/p>"], ["ex", "class Buffer:\n    kw = 1e-14                       # shared by every Buffer\n\n    def __init__(self, name, h_conc):\n        self.name = name\n        self.h_conc = h_conc         # mol/L\n\n    @property\n    def ph(self):\n        import math\n        return -math.log10(self.h_conc)\n\n    @property\n    def oh_conc(self):\n        return Buffer.kw / self.h_conc\n\nb = Buffer(\"PBS\", 3.98e-8)\nprint(f\"{b.name}: pH {b.ph:.2f}, [OH-] = {b.oh_conc:.2e} M\")   # no parentheses"], ["h", "Inheritance"], ["p", "<p>Put the parent class in parentheses. <code>super().__init__(...)<\/code> calls the parent constructor. All methods can be overridden; there's no <code>final<\/code> or <code>@Override<\/code> requirement.<\/p>"], ["ex", "class Molecule:\n    def __init__(self, name, mw):\n        self.name = name\n        self.mw = mw\n\n    def describe(self):\n        return f\"{self.name} ({self.mw} g/mol)\"\n\nclass Drug(Molecule):\n    def __init__(self, name, mw, target):\n        super().__init__(name, mw)\n        self.target = target\n\n    def describe(self):                       # override\n        return super().describe() + f\", targets {self.target}\"\n\naspirin = Drug(\"aspirin\", 180.16, \"COX-1/COX-2\")\nprint(aspirin.describe())\nprint(isinstance(aspirin, Molecule))          # instanceof"], ["h", "Dataclasses"], ["p", "<p>For classes that mostly hold data, <code>@dataclass<\/code> writes <code>__init__<\/code>, <code>__repr__<\/code> and <code>__eq__<\/code> for you from type-annotated fields. It's the Python equivalent of a Java record.<\/p>"], ["ex", "from dataclasses import dataclass\n\n@dataclass\nclass Sample:\n    name: str\n    conc: float\n    unit: str = \"uM\"          # default value\n\nsamples = [Sample(\"A\", 12.5), Sample(\"B\", 3.1), Sample(\"C\", 40.0, \"nM\")]\nprint(samples[0])\nprint(Sample(\"A\", 12.5) == samples[0])\n\nby_conc = sorted(samples, key=lambda s: s.conc, reverse=True)\nprint([s.name for s in by_conc])"], ["h", "Duck typing"], ["p", "<p>Python doesn't need interfaces. Any object with the right methods works: if it has <code>__len__<\/code>, <code>len()<\/code> accepts it. “If it walks like a duck and quacks like a duck, it's a duck.” This is why one function can take a list, a string or a NumPy array.<\/p>"]], "problems": [{"id": "3.1", "title": "A Protein class", "prompt": "<p>Write a class <code>Protein<\/code> with:<\/p><ul><li><code>__init__(self, name, sequence)<\/code> that stores both<\/li><li><code>length()<\/code> returning the number of residues<\/li><li><code>has_motif(motif)<\/code> returning whether the motif appears in the sequence<\/li><li><code>__str__<\/code> returning e.g. <code>'demo (8 aa)'<\/code><\/li><\/ul>", "starter": "class Protein:\n    pass   # your code here\n\np = Protein(\"demo\", \"MKTAYIAK\")\nprint(p, p.length(), p.has_motif(\"TAY\"))\n", "hint": "Store self.name and self.sequence in __init__. __str__ returns f\"{self.name} ({len(self.sequence)} aa)\". has_motif returns motif in self.sequence.", "solution": "class Protein:\n    def __init__(self, name, sequence):\n        self.name = name\n        self.sequence = sequence\n\n    def length(self):\n        return len(self.sequence)\n\n    def has_motif(self, motif):\n        return motif in self.sequence\n\n    def __str__(self):\n        return f\"{self.name} ({self.length()} aa)\"\n\np = Protein(\"demo\", \"MKTAYIAK\")\nprint(p, p.length(), p.has_motif(\"TAY\"))\n", "tests": [{"d": "Stores the name", "c": "Protein(\"demo\", \"MKTAYIAK\").name", "e": "'demo'"}, {"d": "length()", "c": "Protein(\"demo\", \"MKTAYIAK\").length()", "e": "8"}, {"d": "has_motif finds TAY", "c": "Protein(\"demo\", \"MKTAYIAK\").has_motif(\"TAY\")", "e": "True"}, {"d": "has_motif rejects WWW", "c": "Protein(\"demo\", \"MKTAYIAK\").has_motif(\"WWW\")", "e": "False"}, {"d": "str()", "c": "str(Protein(\"demo\", \"MKTAYIAK\"))", "e": "'demo (8 aa)'"}]}, {"id": "3.2", "title": "Enzyme inherits from Protein", "prompt": "<p>Write <code>Enzyme(Protein)<\/code> that adds <code>km<\/code> and <code>vmax<\/code>. Call the parent constructor with <code>super()<\/code>. Add:<\/p><ul><li><code>rate(s)<\/code>: the Michaelis–Menten velocity <code>vmax * s / (km + s)<\/code><\/li><li><code>is_saturated(s)<\/code>: <code>True<\/code> when <code>s<\/code> is at least 10 × Km<\/li><\/ul>", "starter": "class Protein:\n    def __init__(self, name, sequence):\n        self.name = name\n        self.sequence = sequence\n\n    def __str__(self):\n        return f\"{self.name} ({len(self.sequence)} aa)\"\n\nclass Enzyme(Protein):\n    pass   # your code here\n\ne = Enzyme(\"demo kinase\", \"MKTAYIAK\", km=0.1, vmax=5.0)\nprint(e, e.rate(0.1), e.is_saturated(2.0))\n", "hint": "def __init__(self, name, sequence, km, vmax): super().__init__(name, sequence), then self.km = km and self.vmax = vmax.", "solution": "class Protein:\n    def __init__(self, name, sequence):\n        self.name = name\n        self.sequence = sequence\n\n    def __str__(self):\n        return f\"{self.name} ({len(self.sequence)} aa)\"\n\nclass Enzyme(Protein):\n    def __init__(self, name, sequence, km, vmax):\n        super().__init__(name, sequence)\n        self.km = km\n        self.vmax = vmax\n\n    def rate(self, s):\n        return self.vmax * s / (self.km + s)\n\n    def is_saturated(self, s):\n        return s >= 10 * self.km\n\ne = Enzyme(\"demo kinase\", \"MKTAYIAK\", km=0.1, vmax=5.0)\nprint(e, e.rate(0.1), e.is_saturated(2.0))\n", "tests": [{"d": "Rate at s = Km is Vmax / 2", "c": "Enzyme(\"x\", \"MK\", km=0.1, vmax=5.0).rate(0.1)", "e": "2.5"}, {"d": "Rate at s = 0.4", "c": "Enzyme(\"x\", \"MK\", km=0.1, vmax=5.0).rate(0.4)", "e": "4.0"}, {"d": "Saturated at 10 × Km", "c": "Enzyme(\"x\", \"MK\", km=0.1, vmax=5.0).is_saturated(1.0)", "e": "True"}, {"d": "Not saturated below", "c": "Enzyme(\"x\", \"MK\", km=0.1, vmax=5.0).is_saturated(0.5)", "e": "False"}, {"d": "Inherits __str__ and isinstance", "t": "str(Enzyme(\"x\", \"MKT\", km=1, vmax=1)) == \"x (3 aa)\" and isinstance(Enzyme(\"x\", \"M\", km=1, vmax=1), Protein)"}]}, {"id": "3.3", "title": "Solutions and dilutions", "prompt": "<p>Write a class <code>Solution(solute, molarity, volume_l)<\/code> with:<\/p><ul><li><code>moles()<\/code>: molarity × volume<\/li><li><code>dilute(new_volume_l)<\/code>: return a <b>new<\/b> <code>Solution<\/code> with the same moles in the larger volume (C₁V₁ = C₂V₂), leaving the original unchanged. Raise <code>ValueError<\/code> if the new volume is smaller than the current one.<\/li><\/ul>", "starter": "class Solution:\n    pass   # your code here\n\nstock = Solution(\"NaCl\", 1.0, 0.1)\nworking = stock.dilute(0.5)\nprint(stock.moles(), working.molarity, stock.molarity)\n", "hint": "In dilute: if new_volume_l < self.volume_l: raise ValueError(\"...\"). Otherwise return Solution(self.solute, self.moles() / new_volume_l, new_volume_l).", "solution": "class Solution:\n    def __init__(self, solute, molarity, volume_l):\n        self.solute = solute\n        self.molarity = molarity\n        self.volume_l = volume_l\n\n    def moles(self):\n        return self.molarity * self.volume_l\n\n    def dilute(self, new_volume_l):\n        if new_volume_l < self.volume_l:\n            raise ValueError(\"can't dilute into a smaller volume\")\n        return Solution(self.solute, self.moles() / new_volume_l, new_volume_l)\n\nstock = Solution(\"NaCl\", 1.0, 0.1)\nworking = stock.dilute(0.5)\nprint(stock.moles(), working.molarity, stock.molarity)\n", "tests": [{"d": "moles()", "c": "Solution(\"NaCl\", 1.0, 0.1).moles()", "e": "0.1"}, {"d": "Diluted molarity", "c": "Solution(\"NaCl\", 1.0, 0.1).dilute(0.5).molarity", "e": "0.2"}, {"d": "Diluted volume", "c": "Solution(\"NaCl\", 1.0, 0.1).dilute(0.5).volume_l", "e": "0.5"}, {"d": "Returns a new object; original unchanged", "t": "(lambda s: (s.dilute(1.0) is not s) and s.molarity == 2.0)(Solution(\"KCl\", 2.0, 0.25))"}, {"d": "Smaller volume raises ValueError", "t": "_raises(lambda: Solution(\"NaCl\", 1.0, 0.1).dilute(0.05), ValueError)"}]}, {"id": "3.4", "title": "Rank samples with a dataclass", "prompt": "<p>Define a dataclass <code>Sample<\/code> with fields <code>name: str<\/code> and <code>conc: float<\/code>. Then write <code>top_samples(samples, n)<\/code> that returns the <b>names<\/b> of the <code>n<\/code> samples with the highest concentration, highest first.<\/p>", "starter": "from dataclasses import dataclass\n\n# define Sample here\n\ndef top_samples(samples, n):\n    # your code here\n    pass\n\ndata = [Sample(\"A\", 12.5), Sample(\"B\", 3.1), Sample(\"C\", 40.0), Sample(\"D\", 18.2)]\nprint(top_samples(data, 2))\n", "hint": "ranked = sorted(samples, key=lambda s: s.conc, reverse=True); return [s.name for s in ranked[:n]]", "solution": "from dataclasses import dataclass\n\n@dataclass\nclass Sample:\n    name: str\n    conc: float\n\ndef top_samples(samples, n):\n    ranked = sorted(samples, key=lambda s: s.conc, reverse=True)\n    return [s.name for s in ranked[:n]]\n\ndata = [Sample(\"A\", 12.5), Sample(\"B\", 3.1), Sample(\"C\", 40.0), Sample(\"D\", 18.2)]\nprint(top_samples(data, 2))\n", "tests": [{"d": "Dataclass equality works", "t": "Sample(\"A\", 1.0) == Sample(\"A\", 1.0)", "f": "Use the @dataclass decorator so == compares fields."}, {"d": "Top 2", "c": "top_samples([Sample(\"A\", 12.5), Sample(\"B\", 3.1), Sample(\"C\", 40.0), Sample(\"D\", 18.2)], 2)", "e": "['C', 'D']"}, {"d": "Top 1", "c": "top_samples([Sample(\"X\", 0.5), Sample(\"Y\", 0.7)], 1)", "e": "['Y']"}, {"d": "n larger than the list", "c": "top_samples([Sample(\"X\", 0.5)], 3)", "e": "['X']"}]}]}, {"id": "lesson-4", "title": "NumPy and pandas", "sub": "Fast arrays for numbers and DataFrames for tables: the tools that replace Excel for lab data.", "blocks": [["h", "Why NumPy"], ["p", "<p>A NumPy array holds numbers of one type and does math on every element at once (“vectorized”), with no loop. It's much faster than a list and much shorter to write. The first run of any lesson that imports NumPy or pandas takes a few seconds while the library downloads.<\/p>"], ["ex", "import numpy as np\n\nabsorbance = [0.12, 0.25, 0.51, 0.98]\n# a list can't do this: [0.12, 0.25] * 2 repeats the list\na = np.array(absorbance)\nprint(a * 2)\nprint(a - a.mean())\n\n# Beer-Lambert: c = A / (epsilon * l), NADH at 340 nm\nepsilon = 6220        # M^-1 cm^-1\nconc_uM = a / (epsilon * 1.0) * 1e6\nprint(conc_uM.round(1))"], ["h", "Creating arrays and summary statistics"], ["p", "<p>A 2D array works like a table. <code>axis=1<\/code> computes across each row and <code>axis=0<\/code> down each column. For a sample standard deviation (what Excel's STDEV gives), pass <code>ddof=1<\/code>; NumPy's default is the population SD.<\/p>"], ["ex", "import numpy as np\n\nprint(np.arange(0, 10, 2))          # like range, but an array\nprint(np.linspace(0, 1, 5))         # 5 evenly spaced points\nprint(np.zeros(3), np.ones((2, 2)))\n\n# rows = samples, columns = triplicate measurements\nreps = np.array([[0.41, 0.43, 0.40],\n                 [0.88, 0.91, 0.86],\n                 [1.32, 1.29, 1.35]])\nprint(reps.shape)\nprint(reps.mean(axis=1))            # mean of each sample\nprint(reps.std(axis=1, ddof=1))     # sample SD of each\nprint(reps[1], reps[:, 0])          # row 1; first column"], ["h", "Boolean masks"], ["p", "<p>Comparing an array gives an array of <code>True/False<\/code>. Use it to select or count elements. NumPy uses <code>&amp;<\/code>, <code>|<\/code> and <code>~<\/code> with parentheses here, not <code>and<\/code>/<code>or<\/code>.<\/p>"], ["ex", "import numpy as np\n\nod = np.array([0.05, 0.12, 0.40, 0.95, 1.40, 1.62])\nin_range = (od > 0.1) & (od < 1.0)\nprint(in_range)\nprint(od[in_range])                 # keep only those values\nprint(in_range.sum(), \"readings in the linear range\")\nprint(np.where(od > 1.0, \"dilute\", \"ok\"))"], ["h", "pandas DataFrames"], ["p", "<p>A DataFrame is a table with named columns, like a spreadsheet you control with code. <code>pd.read_csv<\/code> loads a file. On your own computer, <code>pd.read_excel(\"file.xlsx\")<\/code> reads Excel files too (it needs the openpyxl package).<\/p>"], ["ex", "import pandas as pd\n\ndf = pd.read_csv(\"kinetics.csv\")\nprint(df.head(3))\nprint(df.shape, list(df.columns))\nprint(df.describe().round(3))"], ["h", "Selecting, filtering and adding columns"], ["ex", "import pandas as pd\n\ndf = pd.read_csv(\"kinetics.csv\")\n\nprint(df[\"substrate_mM\"].tolist())          # one column\ndf[\"v_mean\"] = df[[\"v1\", \"v2\", \"v3\"]].mean(axis=1)\ndf[\"v_sd\"] = df[[\"v1\", \"v2\", \"v3\"]].std(axis=1)   # pandas uses ddof=1\nprint(df[df[\"substrate_mM\"] >= 4])          # filter rows\nprint(df.loc[0, \"v_mean\"])                  # row label 0, one column\nprint(df.sort_values(\"v_sd\", ascending=False).head(2))"], ["h", "Grouping and summarizing"], ["p", "<p><code>groupby<\/code> splits rows into groups, applies a function and combines the results, like a pivot table. It's how you summarize replicates by condition.<\/p>"], ["ex", "import pandas as pd\n\ndf = pd.read_csv(\"assay.csv\")\nprint(df.head())\n\nsummary = df.groupby(\"condition\")[\"activity\"].agg([\"mean\", \"std\", \"count\"])\nprint(summary.round(2))\n\nmeans = df.groupby(\"condition\")[\"activity\"].mean()\nprint((means / means[\"control\"] * 100).round(1))   # % of control"]], "problems": [{"id": "4.1", "title": "Beer–Lambert with arrays", "prompt": "<p>Write <code>beer_lambert(absorbances, epsilon, path_cm=1.0)<\/code> that returns a NumPy array of molar concentrations, <code>c = A / (ε × l)<\/code>. It should accept a plain list and use no loop.<\/p>", "starter": "import numpy as np\n\ndef beer_lambert(absorbances, epsilon, path_cm=1.0):\n    # your code here\n    pass\n\nprint(beer_lambert([0.311, 0.622], 6220))\n", "hint": "Convert with np.array(absorbances), then return it / (epsilon * path_cm).", "solution": "import numpy as np\n\ndef beer_lambert(absorbances, epsilon, path_cm=1.0):\n    return np.array(absorbances) / (epsilon * path_cm)\n\nprint(beer_lambert([0.311, 0.622], 6220))\n", "tests": [{"d": "Returns a NumPy array", "t": "isinstance(beer_lambert([0.1], 1000), _np.ndarray)"}, {"d": "NADH example", "t": "_np.allclose(beer_lambert([0.311, 0.622], 6220), [5e-05, 1e-04])"}, {"d": "Path length is used", "t": "_np.allclose(beer_lambert([0.5], 1000, path_cm=0.5), [1e-03])"}]}, {"id": "4.2", "title": "Summarize replicates", "prompt": "<p>Write <code>summarize(reps)<\/code> for a 2D array (rows = samples, columns = replicates). Return a tuple <code>(means, sds)<\/code> of arrays with one value per sample, using the <b>sample<\/b> standard deviation.<\/p>", "starter": "import numpy as np\n\ndef summarize(reps):\n    # your code here\n    pass\n\ndata = np.array([[1.0, 1.2, 0.8],\n                 [2.0, 2.5, 1.5]])\nprint(summarize(data))\n", "hint": "reps = np.asarray(reps); return reps.mean(axis=1), reps.std(axis=1, ddof=1)", "solution": "import numpy as np\n\ndef summarize(reps):\n    reps = np.asarray(reps)\n    return reps.mean(axis=1), reps.std(axis=1, ddof=1)\n\ndata = np.array([[1.0, 1.2, 0.8],\n                 [2.0, 2.5, 1.5]])\nprint(summarize(data))\n", "tests": [{"d": "Means per row", "t": "_np.allclose(summarize(_np.array([[1.0, 1.2, 0.8], [2.0, 2.5, 1.5]]))[0], [1.0, 2.0])"}, {"d": "Sample SD (ddof=1)", "t": "_np.allclose(summarize(_np.array([[1.0, 1.2, 0.8], [2.0, 2.5, 1.5]]))[1], [0.2, 0.5])", "f": "Check you used ddof=1 and axis=1."}, {"d": "Works for more samples", "t": "len(summarize(_np.ones((5, 3)))[0]) == 5"}]}, {"id": "4.3", "title": "Kinetics table", "prompt": "<p>Write <code>load_kinetics(filename)<\/code> that reads <code>kinetics.csv<\/code> with pandas and returns the DataFrame with two new columns: <code>v_mean<\/code> (mean of v1–v3) and <code>v_sd<\/code> (sample SD of v1–v3).<\/p>", "starter": "import pandas as pd\n\ndef load_kinetics(filename):\n    df = pd.read_csv(filename)\n    # your code here\n    return df\n\nprint(load_kinetics(\"kinetics.csv\"))\n", "hint": "reps = df[[\"v1\", \"v2\", \"v3\"]]; df[\"v_mean\"] = reps.mean(axis=1); df[\"v_sd\"] = reps.std(axis=1)", "solution": "import pandas as pd\n\ndef load_kinetics(filename):\n    df = pd.read_csv(filename)\n    reps = df[[\"v1\", \"v2\", \"v3\"]]\n    df[\"v_mean\"] = reps.mean(axis=1)\n    df[\"v_sd\"] = reps.std(axis=1)\n    return df\n\nprint(load_kinetics(\"kinetics.csv\"))\n", "tests": [{"d": "Has v_mean and v_sd columns", "t": "{\"v_mean\", \"v_sd\"} <= set(load_kinetics(\"kinetics.csv\").columns)"}, {"d": "8 rows", "c": "len(load_kinetics(\"kinetics.csv\"))", "e": "8"}, {"d": "v_mean at 2 mM", "c": "float(load_kinetics(\"kinetics.csv\")[\"v_mean\"].iloc[3])", "e": "1.8719999999999999"}, {"d": "v_sd at 8 mM", "c": "float(load_kinetics(\"kinetics.csv\")[\"v_sd\"].iloc[5])", "e": "0.1308905395104373"}]}, {"id": "4.4", "title": "Percent of control", "prompt": "<p>Write <code>percent_of_control(filename)<\/code> that reads <code>assay.csv<\/code>, averages <code>activity<\/code> for each condition, and returns a <b>dictionary<\/b> of each condition's mean as a percentage of the control mean, rounded to 1 decimal.<\/p>", "starter": "import pandas as pd\n\ndef percent_of_control(filename):\n    # your code here\n    pass\n\nprint(percent_of_control(\"assay.csv\"))\n", "hint": "means = df.groupby(\"condition\")[\"activity\"].mean(); pct = (means / means[\"control\"] * 100).round(1); return pct.to_dict()", "solution": "import pandas as pd\n\ndef percent_of_control(filename):\n    df = pd.read_csv(filename)\n    means = df.groupby(\"condition\")[\"activity\"].mean()\n    pct = (means / means[\"control\"] * 100).round(1)\n    return pct.to_dict()\n\nprint(percent_of_control(\"assay.csv\"))\n", "tests": [{"d": "Returns a dict", "t": "isinstance(percent_of_control(\"assay.csv\"), dict)"}, {"d": "Control is 100%", "c": "percent_of_control(\"assay.csv\")[\"control\"]", "e": "100.0"}, {"d": "inhibitor_A", "c": "percent_of_control(\"assay.csv\")[\"inhibitor_A\"]", "e": "61.3"}, {"d": "inhibitor_B", "c": "percent_of_control(\"assay.csv\")[\"inhibitor_B\"]", "e": "86.9"}]}]}, {"id": "lesson-5", "title": "Plotting with matplotlib", "sub": "Line and scatter plots, error bars, log scales and multi-panel figures for lab data.", "blocks": [["h", "Your first figure"], ["p", "<p>Use the object-oriented style: <code>fig, ax = plt.subplots()<\/code> gives a figure and an axes to draw on. It scales to multi-panel figures, and it's what most examples online use. Figures appear under the output when the code finishes; <code>plt.show()<\/code> isn't needed here.<\/p>"], ["ex", "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"growth.csv\")\n\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.plot(df[\"time_h\"], df[\"od600\"], marker=\"o\", markersize=4)\nax.set_xlabel(\"Time (h)\")\nax.set_ylabel(\"OD600\")\nax.set_title(\"E. coli growth curve (sample data)\")\nax.grid(alpha=0.3)"], ["h", "Scatter, fit line and legend"], ["p", "<p>Plot measured points as markers and a model as a line. <code>np.polyfit(x, y, 1)<\/code> fits a straight line and returns slope and intercept. Give each series a <code>label<\/code> and call <code>ax.legend()<\/code>.<\/p>"], ["ex", "import matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\n\nstd = pd.read_csv(\"standards.csv\")\nx, y = std[\"conc_ug_ml\"], std[\"abs595\"]\nslope, intercept = np.polyfit(x, y, 1)\n\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.scatter(x, y, label=\"standards\", zorder=3)\nxs = np.linspace(0, x.max(), 100)\nax.plot(xs, slope * xs + intercept, label=f\"y = {slope:.5f}x + {intercept:.3f}\")\nax.set_xlabel(\"BSA (µg/mL)\")\nax.set_ylabel(\"A595\")\nax.set_title(\"Bradford standard curve\")\nax.legend()"], ["h", "Error bars"], ["ex", "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"kinetics.csv\")\nreps = df[[\"v1\", \"v2\", \"v3\"]]\n\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.errorbar(df[\"substrate_mM\"], reps.mean(axis=1), yerr=reps.std(axis=1),\n            fmt=\"o\", capsize=4, label=\"mean ± SD (n = 3)\")\nax.set_xlabel(\"[S] (mM)\")\nax.set_ylabel(\"v (µM/min)\")\nax.legend()"], ["h", "Log scales"], ["p", "<p>Exponential growth is a straight line on a log y-axis, which makes the log phase easy to spot. Dose–response curves usually use a log x-axis.<\/p>"], ["ex", "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"growth.csv\")\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.plot(df[\"time_h\"], df[\"od600\"], \"o-\")\nax.set_yscale(\"log\")\nax.set_xlabel(\"Time (h)\")\nax.set_ylabel(\"OD600 (log scale)\")\nax.axvspan(1, 5, alpha=0.15, label=\"log phase\")\nax.legend()"], ["h", "Several panels"], ["ex", "import matplotlib.pyplot as plt\nimport pandas as pd\n\nassay = pd.read_csv(\"assay.csv\")\ngrowth = pd.read_csv(\"growth.csv\")\nmeans = assay.groupby(\"condition\")[\"activity\"].mean()\nsds = assay.groupby(\"condition\")[\"activity\"].std()\n\nfig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.5))\nleft.bar(means.index, means.values, yerr=sds.values, capsize=4, color=\"#0b4f8a\")\nleft.set_ylabel(\"Activity (U/mg)\")\nleft.set_title(\"A. Inhibitor screen\")\nright.plot(growth[\"time_h\"], growth[\"od600\"], color=\"#c1121f\")\nright.set_xlabel(\"Time (h)\")\nright.set_title(\"B. Growth\")\nfig.tight_layout()"], ["h", "Publication-quality figures"], ["p", "<ul>\n<li>Label every axis with units, and keep fonts readable at the printed size: <code>plt.rcParams[\"font.size\"] = 11<\/code>.<\/li>\n<li>Save vector or high-resolution files on your own computer: <code>fig.savefig(\"figure1.pdf\")<\/code> or <code>fig.savefig(\"figure1.png\", dpi=300)<\/code>.<\/li>\n<li>Show the spread of replicates (SD or individual points), and say which in the legend or caption.<\/li>\n<li>Use colour-blind-safe colours, and don't rely on colour alone to separate series.<\/li>\n<\/ul>"]], "problems": [{"id": "5.1", "title": "Plot the growth curve", "prompt": "<p>Read <code>growth.csv<\/code> and plot <code>od600<\/code> against <code>time_h<\/code> with markers. The x label must mention “time”, the y label must mention “OD”, and the figure needs a title.<\/p>", "starter": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"growth.csv\")\nfig, ax = plt.subplots()\n# your code here\n", "hint": "ax.plot(df[\"time_h\"], df[\"od600\"], \"o-\"), then ax.set_xlabel(\"Time (h)\"), ax.set_ylabel(\"OD600\") and ax.set_title(...).", "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"growth.csv\")\nfig, ax = plt.subplots()\nax.plot(df[\"time_h\"], df[\"od600\"], \"o-\")\nax.set_xlabel(\"Time (h)\")\nax.set_ylabel(\"OD600\")\nax.set_title(\"Growth curve\")\n", "tests": [{"d": "A figure exists", "t": "_plt is not None and len(_plt.get_fignums()) >= 1", "f": "Create a figure with plt.subplots()."}, {"d": "All 25 points are plotted", "t": "any(len(l.get_xdata()) == 25 for l in _plt.gca().get_lines()) or any(len(c.get_offsets()) == 25 for c in _plt.gca().collections)"}, {"d": "x label mentions time", "t": "\"time\" in _plt.gca().get_xlabel().lower()"}, {"d": "y label mentions OD", "t": "\"od\" in _plt.gca().get_ylabel().lower()"}, {"d": "Has a title", "t": "_plt.gca().get_title() != \"\""}]}, {"id": "5.2", "title": "Log-scale growth", "prompt": "<p>Plot the same growth data with a <b>logarithmic y-axis<\/b>, and mark the time range 1–5 h with a shaded band (<code>ax.axvspan<\/code>).<\/p>", "starter": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"growth.csv\")\nfig, ax = plt.subplots()\n# your code here\n", "hint": "After plotting: ax.set_yscale(\"log\") and ax.axvspan(1, 5, alpha=0.2).", "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"growth.csv\")\nfig, ax = plt.subplots()\nax.plot(df[\"time_h\"], df[\"od600\"], \"o-\")\nax.set_yscale(\"log\")\nax.axvspan(1, 5, alpha=0.2)\nax.set_xlabel(\"Time (h)\")\nax.set_ylabel(\"OD600\")\n", "tests": [{"d": "y-axis is logarithmic", "t": "_plt is not None and _plt.gca().get_yscale() == \"log\""}, {"d": "Data plotted", "t": "len(_plt.gca().get_lines()) >= 1 or len(_plt.gca().collections) >= 1"}, {"d": "Shaded band present", "t": "len(_plt.gca().patches) >= 1 or any(type(c).__name__ in (\"PolyCollection\", \"Rectangle\") for c in _plt.gca().collections)", "f": "Use ax.axvspan(1, 5, alpha=0.2)."}]}, {"id": "5.3", "title": "Kinetics with error bars", "prompt": "<p>From <code>kinetics.csv<\/code>, plot the mean velocity against substrate concentration with error bars showing the sample SD of the three replicates. Label both axes.<\/p>", "starter": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"kinetics.csv\")\nfig, ax = plt.subplots()\n# your code here\n", "hint": "reps = df[[\"v1\", \"v2\", \"v3\"]]; ax.errorbar(df[\"substrate_mM\"], reps.mean(axis=1), yerr=reps.std(axis=1), fmt=\"o\", capsize=4)", "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"kinetics.csv\")\nfig, ax = plt.subplots()\nreps = df[[\"v1\", \"v2\", \"v3\"]]\nax.errorbar(df[\"substrate_mM\"], reps.mean(axis=1), yerr=reps.std(axis=1), fmt=\"o\", capsize=4)\nax.set_xlabel(\"[S] (mM)\")\nax.set_ylabel(\"v (µM/min)\")\n", "tests": [{"d": "Uses errorbar", "t": "_plt is not None and any(type(c).__name__ == \"ErrorbarContainer\" for c in _plt.gca().containers)", "f": "Use ax.errorbar(x, y, yerr=...)."}, {"d": "8 points", "t": "any(len(l.get_xdata()) == 8 for l in _plt.gca().get_lines())"}, {"d": "Both axes labelled", "t": "_plt.gca().get_xlabel() != \"\" and _plt.gca().get_ylabel() != \"\""}]}, {"id": "5.4", "title": "Two-panel figure", "prompt": "<p>Make one figure with two side-by-side panels. Left: a bar chart of mean <code>activity<\/code> per condition from <code>assay.csv<\/code> (3 bars). Right: a scatter plot of the Bradford standards from <code>standards.csv<\/code>.<\/p>", "starter": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nassay = pd.read_csv(\"assay.csv\")\nstd = pd.read_csv(\"standards.csv\")\n# your code here\n", "hint": "fig, (left, right) = plt.subplots(1, 2). means = assay.groupby(\"condition\")[\"activity\"].mean(); left.bar(means.index, means.values); right.scatter(std[\"conc_ug_ml\"], std[\"abs595\"]).", "solution": "import matplotlib.pyplot as plt\nimport pandas as pd\n\nassay = pd.read_csv(\"assay.csv\")\nstd = pd.read_csv(\"standards.csv\")\nfig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.5))\nmeans = assay.groupby(\"condition\")[\"activity\"].mean()\nleft.bar(means.index, means.values)\nleft.set_ylabel(\"Activity\")\nright.scatter(std[\"conc_ug_ml\"], std[\"abs595\"])\nright.set_xlabel(\"BSA (µg/mL)\")\nright.set_ylabel(\"A595\")\nfig.tight_layout()\n", "tests": [{"d": "Two panels", "t": "_plt is not None and len(_plt.gcf().axes) == 2"}, {"d": "Left panel has 3 bars", "t": "len(_plt.gcf().axes[0].patches) == 3"}, {"d": "Right panel has 6 points", "t": "sum(len(c.get_offsets()) for c in _plt.gcf().axes[1].collections) == 6 or any(len(l.get_xdata()) == 6 for l in _plt.gcf().axes[1].get_lines())"}]}]}, {"id": "lesson-6", "title": "SciPy: curve fitting and statistics", "sub": "Standard curves, Michaelis–Menten and growth fits, parameter errors and t-tests.", "blocks": [["h", "Linear regression for a standard curve"], ["p", "<p><code>scipy.stats.linregress<\/code> returns slope, intercept, r, p-value and standard error. Square <code>r<\/code> for R². To read an unknown off the curve, invert the line: <code>conc = (A − intercept) / slope<\/code>.<\/p>"], ["ex", "import pandas as pd\nfrom scipy import stats\n\nstd = pd.read_csv(\"standards.csv\")\nfit = stats.linregress(std[\"conc_ug_ml\"], std[\"abs595\"])\nprint(f\"slope = {fit.slope:.6f}, intercept = {fit.intercept:.4f}, R² = {fit.rvalue**2:.4f}\")\n\nfor a in [0.367, 0.585]:\n    print(f\"A595 {a} -> {(a - fit.intercept) / fit.slope:.0f} µg/mL\")"], ["h", "Nonlinear fitting with curve_fit"], ["p", "<p><code>curve_fit(model, x, y)<\/code> finds the parameters that minimize squared error. The model is a Python function whose first argument is x and whose other arguments are the parameters. It returns the best parameters and their covariance matrix; the square roots of its diagonal are the standard errors.<\/p>"], ["ex", "import numpy as np\nimport pandas as pd\nfrom scipy.optimize import curve_fit\n\ndef michaelis_menten(s, vmax, km):\n    return vmax * s / (km + s)\n\ndf = pd.read_csv(\"kinetics.csv\")\ns = df[\"substrate_mM\"]\nv = df[[\"v1\", \"v2\", \"v3\"]].mean(axis=1)\n\nparams, cov = curve_fit(michaelis_menten, s, v, p0=[v.max(), s.median()])\nerrors = np.sqrt(np.diag(cov))\nprint(f\"Vmax = {params[0]:.3f} ± {errors[0]:.3f}\")\nprint(f\"Km   = {params[1]:.3f} ± {errors[1]:.3f} mM\")"], ["h", "Starting guesses and bounds"], ["p", "<p>Nonlinear fits can fail or land on nonsense when they start far from the answer. Give <code>p0<\/code> from the data (for Michaelis–Menten, Vmax near the largest velocity and Km near a middle concentration). Use <code>bounds=([0, 0], [np.inf, np.inf])<\/code> to keep parameters physically meaningful, such as non-negative.<\/p>"], ["h", "Plotting a fit"], ["ex", "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import curve_fit\n\ndef mm(s, vmax, km):\n    return vmax * s / (km + s)\n\ndf = pd.read_csv(\"kinetics.csv\")\ns, v = df[\"substrate_mM\"], df[[\"v1\", \"v2\", \"v3\"]].mean(axis=1)\n(vmax, km), _ = curve_fit(mm, s, v, p0=[4, 2])\n\nsmooth = np.linspace(0, s.max(), 200)\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.plot(s, v, \"o\", label=\"data\")\nax.plot(smooth, mm(smooth, vmax, km), label=f\"fit: Vmax={vmax:.2f}, Km={km:.2f} mM\")\nax.axhline(vmax, ls=\"--\", lw=1, color=\"gray\")\nax.set_xlabel(\"[S] (mM)\")\nax.set_ylabel(\"v\")\nax.legend()"], ["h", "Statistical tests"], ["p", "<p><code>ttest_ind<\/code> compares two groups; pass <code>equal_var=False<\/code> for Welch's t-test, the safer default when variances may differ. <code>f_oneway<\/code> runs a one-way ANOVA across several groups. With n = 4 per group, treat p-values with caution.<\/p>"], ["ex", "import pandas as pd\nfrom scipy import stats\n\ndf = pd.read_csv(\"assay.csv\")\ngroups = {name: g[\"activity\"].values for name, g in df.groupby(\"condition\")}\n\nt, p = stats.ttest_ind(groups[\"control\"], groups[\"inhibitor_A\"], equal_var=False)\nprint(f\"control vs inhibitor_A: t = {t:.2f}, p = {p:.2g}\")\n\nf, p = stats.f_oneway(*groups.values())\nprint(f\"ANOVA across all three: F = {f:.1f}, p = {p:.2g}\")"], ["h", "Interpolation"], ["p", "<p><code>np.interp<\/code> reads values between measured points, for example the time at which a culture reached OD 0.5 (x and y must increase together, so use the rising part of the curve).<\/p>"], ["ex", "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"growth.csv\")\nrising = df[df[\"time_h\"] <= 7]\nt_half = np.interp(0.5, rising[\"od600\"], rising[\"time_h\"])\nprint(f\"OD600 reached 0.5 at about {t_half:.2f} h\")"]], "problems": [{"id": "6.1", "title": "Bradford standard curve", "prompt": "<p>Write <code>standard_curve(filename)<\/code> that fits a line to <code>standards.csv<\/code> (absorbance vs concentration) and returns <code>(slope, intercept, r_squared)<\/code>. Then write <code>protein_conc(absorbance, slope, intercept)<\/code> that returns the concentration for a measured absorbance.<\/p>", "starter": "import pandas as pd\nfrom scipy import stats\n\ndef standard_curve(filename):\n    # your code here\n    pass\n\ndef protein_conc(absorbance, slope, intercept):\n    # your code here\n    pass\n\nm, b, r2 = standard_curve(\"standards.csv\")\nprint(m, b, r2, protein_conc(0.4, m, b))\n", "hint": "fit = stats.linregress(df[\"conc_ug_ml\"], df[\"abs595\"]); return fit.slope, fit.intercept, fit.rvalue ** 2. Concentration is (absorbance - intercept) / slope.", "solution": "import pandas as pd\nfrom scipy import stats\n\ndef standard_curve(filename):\n    df = pd.read_csv(filename)\n    fit = stats.linregress(df[\"conc_ug_ml\"], df[\"abs595\"])\n    return fit.slope, fit.intercept, fit.rvalue ** 2\n\ndef protein_conc(absorbance, slope, intercept):\n    return (absorbance - intercept) / slope\n\nm, b, r2 = standard_curve(\"standards.csv\")\nprint(m, b, r2, protein_conc(0.4, m, b))\n", "tests": [{"d": "Slope", "c": "float(standard_curve(\"standards.csv\")[0])", "e": "0.0007930947368421053"}, {"d": "Intercept", "c": "float(standard_curve(\"standards.csv\")[1])", "e": "0.009021052631578985"}, {"d": "R² (not r)", "c": "float(standard_curve(\"standards.csv\")[2])", "e": "0.9996389527149323"}, {"d": "Concentration for A = 0.4", "c": "float(protein_conc(0.4, 0.0008, 0.004))", "e": "495.0"}]}, {"id": "6.2", "title": "Fit Michaelis–Menten", "prompt": "<p>Write <code>fit_mm(filename)<\/code> that fits the Michaelis–Menten equation to the <b>mean<\/b> velocity at each concentration in <code>kinetics.csv<\/code> and returns <code>(vmax, km)<\/code>.<\/p>", "starter": "import pandas as pd\nfrom scipy.optimize import curve_fit\n\ndef michaelis_menten(s, vmax, km):\n    return vmax * s / (km + s)\n\ndef fit_mm(filename):\n    # your code here\n    pass\n\nprint(fit_mm(\"kinetics.csv\"))\n", "hint": "Read the file, v = df[[\"v1\", \"v2\", \"v3\"]].mean(axis=1), then params, _ = curve_fit(michaelis_menten, df[\"substrate_mM\"], v, p0=[4, 2]); return params[0], params[1].", "solution": "import pandas as pd\nfrom scipy.optimize import curve_fit\n\ndef michaelis_menten(s, vmax, km):\n    return vmax * s / (km + s)\n\ndef fit_mm(filename):\n    df = pd.read_csv(filename)\n    v = df[[\"v1\", \"v2\", \"v3\"]].mean(axis=1)\n    params, _ = curve_fit(michaelis_menten, df[\"substrate_mM\"], v, p0=[4, 2])\n    return params[0], params[1]\n\nprint(fit_mm(\"kinetics.csv\"))\n", "tests": [{"d": "Vmax within 1%", "t": "abs(fit_mm(\"kinetics.csv\")[0] - 4.028591099760068) < 0.01 * 4.028591099760068", "f": "Fit the mean of v1, v2 and v3 at each concentration."}, {"d": "Km within 1%", "t": "abs(fit_mm(\"kinetics.csv\")[1] - 2.338073262009873) < 0.01 * 2.338073262009873"}]}, {"id": "6.3", "title": "Fit a logistic growth curve", "prompt": "<p>Bacterial growth often follows the logistic model <code>N(t) = K / (1 + ((K − N0) / N0) · e^(−r·t))<\/code>, where K is the carrying capacity, N0 the starting OD and r the growth rate. Write <code>fit_growth(filename)<\/code> that fits it to <code>growth.csv<\/code> and returns <code>(K, r, N0)<\/code>.<\/p>", "starter": "import numpy as np\nimport pandas as pd\nfrom scipy.optimize import curve_fit\n\ndef logistic(t, K, r, N0):\n    # your code here\n    pass\n\ndef fit_growth(filename):\n    # your code here\n    pass\n\nprint(fit_growth(\"growth.csv\"))\n", "hint": "return K / (1 + ((K - N0) / N0) * np.exp(-r * t)). Fit with p0=[1.5, 1.0, 0.05]; a poor starting guess can make the fit fail.", "solution": "import numpy as np\nimport pandas as pd\nfrom scipy.optimize import curve_fit\n\ndef logistic(t, K, r, N0):\n    return K / (1 + ((K - N0) / N0) * np.exp(-r * t))\n\ndef fit_growth(filename):\n    df = pd.read_csv(filename)\n    (K, r, N0), _ = curve_fit(logistic, df[\"time_h\"], df[\"od600\"], p0=[1.5, 1.0, 0.05])\n    return K, r, N0\n\nprint(fit_growth(\"growth.csv\"))\n", "tests": [{"d": "K within 2%", "t": "abs(fit_growth(\"growth.csv\")[0] - 1.5947132716608003) < 0.02 * 1.5947132716608003"}, {"d": "r within 2%", "t": "abs(fit_growth(\"growth.csv\")[1] - 0.8120325338763636) < 0.02 * 0.8120325338763636"}, {"d": "N0 within 5%", "t": "abs(fit_growth(\"growth.csv\")[2] - 0.04691355104416101) < 0.05 * 0.04691355104416101"}, {"d": "logistic(0) equals N0", "t": "abs(logistic(0, 1.6, 0.8, 0.05) - 0.05) < 1e-9"}]}, {"id": "6.4", "title": "Is the inhibitor significant?", "prompt": "<p>Write <code>compare_to_control(filename, condition)<\/code> that runs Welch's t-test between the control and the given condition in <code>assay.csv<\/code> and returns the p-value.<\/p>", "starter": "import pandas as pd\nfrom scipy import stats\n\ndef compare_to_control(filename, condition):\n    # your code here\n    pass\n\nfor c in [\"inhibitor_A\", \"inhibitor_B\"]:\n    print(c, compare_to_control(\"assay.csv\", c))\n", "hint": "Select rows with df[df[\"condition\"] == \"control\"][\"activity\"] and the same for the condition, then stats.ttest_ind(a, b, equal_var=False).pvalue.", "solution": "import pandas as pd\nfrom scipy import stats\n\ndef compare_to_control(filename, condition):\n    df = pd.read_csv(filename)\n    control = df[df[\"condition\"] == \"control\"][\"activity\"]\n    other = df[df[\"condition\"] == condition][\"activity\"]\n    return stats.ttest_ind(control, other, equal_var=False).pvalue\n\nfor c in [\"inhibitor_A\", \"inhibitor_B\"]:\n    print(c, compare_to_control(\"assay.csv\", c))\n", "tests": [{"d": "inhibitor_A p-value", "c": "float(compare_to_control(\"assay.csv\", \"inhibitor_A\"))", "e": "4.955461973706496e-06", "f": "Use equal_var=False for Welch's test."}, {"d": "inhibitor_B p-value", "c": "float(compare_to_control(\"assay.csv\", \"inhibitor_B\"))", "e": "0.006833715519640245"}]}]}, {"id": "lesson-7", "title": "Biopython", "sub": "Sequences, FASTA files, GC content, protein properties, alignments and structures.", "blocks": [["h", "Seq objects"], ["p", "<p>A <code>Seq<\/code> behaves like a string (slicing, <code>len<\/code>, <code>in<\/code>) and adds biology: complement, reverse complement, transcription and translation with any NCBI codon table. The first import downloads Biopython, which takes a few seconds.<\/p>"], ["ex", "from Bio.Seq import Seq\n\ndna = Seq(\"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG\")\nprint(dna.complement())\nprint(dna.reverse_complement())\nprint(dna.transcribe())                 # DNA -> mRNA\nprint(dna.translate())                  # * marks stop codons\nprint(dna.translate(to_stop=True))      # stop at the first stop\nprint(dna[:9], len(dna), \"GGG\" in dna)\nprint(str(dna)[:6])                     # back to a plain str"], ["h", "Reading FASTA files with SeqIO"], ["p", "<p><code>SeqIO.parse<\/code> reads FASTA, GenBank, FASTQ and other formats into <code>SeqRecord<\/code> objects with <code>.id<\/code>, <code>.description<\/code> and <code>.seq<\/code>. <code>SeqIO.write<\/code> saves them.<\/p>"], ["ex", "from Bio import SeqIO\n\nfor record in SeqIO.parse(\"sequences.fasta\", \"fasta\"):\n    print(record.id, len(record.seq))\n    print(\"   \", record.description)\n\nrecords = {r.id: r for r in SeqIO.parse(\"sequences.fasta\", \"fasta\")}\nprint(records[\"sample_2\"].seq[:12])"], ["h", "GC content and melting temperature"], ["ex", "from Bio.Seq import Seq\nfrom Bio.SeqUtils import gc_fraction\nfrom Bio.SeqUtils import MeltingTemp as mt\n\nprimer = Seq(\"AGCGGATAACAATTTCACACAGG\")\nprint(f\"GC: {gc_fraction(primer) * 100:.1f}%\")\nprint(f\"Tm (Wallace rule): {mt.Tm_Wallace(primer):.1f} °C\")\nprint(f\"Tm (nearest neighbor): {mt.Tm_NN(primer):.1f} °C\")"], ["h", "Protein properties"], ["p", "<p><code>ProteinAnalysis<\/code> computes the properties you'd otherwise get from ExPASy ProtParam: molecular weight, isoelectric point, amino-acid percentages, aromaticity, instability index and GRAVY (hydropathy).<\/p>"], ["ex", "from Bio.SeqUtils.ProtParam import ProteinAnalysis\n\npa = ProteinAnalysis(\"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE\")\nprint(f\"MW: {pa.molecular_weight():.1f} Da\")\nprint(f\"pI: {pa.isoelectric_point():.2f}\")\nprint(f\"aromaticity: {pa.aromaticity():.3f}\")\nprint(f\"instability index: {pa.instability_index():.1f}\")\nprint(f\"GRAVY: {pa.gravy():.3f}\")"], ["h", "Pairwise alignment"], ["p", "<p><code>PairwiseAligner<\/code> performs global (Needleman–Wunsch) or local (Smith–Waterman) alignment with scores you choose. <code>aligner.score()<\/code> is fast when you only need the number.<\/p>"], ["ex", "from Bio import Align\n\naligner = Align.PairwiseAligner()\naligner.mode = \"global\"\naligner.match_score = 2\naligner.mismatch_score = -1\naligner.gap_score = -2\n\na, b = \"GATTACAGATTACA\", \"GATCACAGTTACA\"\nbest = aligner.align(a, b)[0]\nprint(best)\nprint(\"score:\", best.score)\n\naligner.mode = \"local\"\nprint(\"local score:\", aligner.score(\"TTTGATTACATTT\", \"CCGATTACACC\"))"], ["h", "Protein structures"], ["p", "<p><code>Bio.PDB<\/code> reads PDB and mmCIF files into a hierarchy: structure → model → chain → residue → atom. Subtracting two atoms gives their distance in ångströms. <code>mini.pdb<\/code> is a small made-up file with only the α-carbons of six residues.<\/p>"], ["ex", "from Bio.PDB import PDBParser\n\nstructure = PDBParser(QUIET=True).get_structure(\"demo\", \"mini.pdb\")\nchain = structure[0][\"A\"]\nfor residue in chain:\n    ca = residue[\"CA\"]\n    print(residue.get_resname(), residue.id[1], ca.coord.round(2))\n\nprint(f\"CA(1)-CA(4): {chain[1]['CA'] - chain[4]['CA']:.2f} Å\")"], ["h", "BLAST and NCBI (on your own computer)"], ["p", "<p>These need an internet connection, so they won't run on this page. On your own computer they search NCBI directly from Python. NCBI asks you to identify yourself with an email address and to limit request rates.<\/p>"], ["code", "from Bio import Entrez, SeqIO\nfrom Bio.Blast import NCBIWWW, NCBIXML\n\nEntrez.email = \"you@example.edu\"          # required by NCBI\nhandle = Entrez.efetch(db=\"nucleotide\", id=\"NM_000518\", rettype=\"fasta\")\nrecord = SeqIO.read(handle, \"fasta\")      # fetch a sequence by accession\n\nresult = NCBIWWW.qblast(\"blastn\", \"nt\", record.seq)   # takes a minute or more\nblast = NCBIXML.read(result)\nfor hit in blast.alignments[:5]:\n    print(hit.title[:70], hit.hsps[0].expect)", "Python (needs internet)"], ["h", "Where to go next"], ["p", "<ul>\n<li><a href=\"https://rosalind.info/problems/list-view/\">Rosalind<\/a>: bioinformatics problems that build on this course.<\/li>\n<li><a href=\"https://biopython.org/DIST/docs/tutorial/Tutorial.html\">Biopython tutorial<\/a>: the official guide, with many recipes.<\/li>\n<li><a href=\"https://r4ds.hadley.nz/\">R for Data Science<\/a>: when you need R and Bioconductor for omics.<\/li>\n<li>Install Python with <a href=\"https://docs.conda.io/projects/conda/en/latest/user-guide/install/\">Miniconda<\/a> or <a href=\"https://code.visualstudio.com/\">VS Code<\/a>, and use Jupyter notebooks for analysis.<\/li>\n<\/ul>"]], "problems": [{"id": "7.1", "title": "Reverse complement and protein", "prompt": "<p>Write <code>rc_and_protein(dna)<\/code> that returns a tuple of two plain strings: the reverse complement, and the protein translated from the original sequence up to the first stop codon.<\/p>", "starter": "from Bio.Seq import Seq\n\ndef rc_and_protein(dna):\n    # your code here\n    pass\n\nprint(rc_and_protein(\"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG\"))\n", "hint": "s = Seq(dna); return str(s.reverse_complement()), str(s.translate(to_stop=True))", "solution": "from Bio.Seq import Seq\n\ndef rc_and_protein(dna):\n    s = Seq(dna)\n    return str(s.reverse_complement()), str(s.translate(to_stop=True))\n\nprint(rc_and_protein(\"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG\"))\n", "tests": [{"d": "Protein", "c": "rc_and_protein(\"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG\")[1]", "e": "'MAIVMGR'"}, {"d": "Reverse complement", "c": "rc_and_protein(\"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG\")[0]", "e": "'CTATCGGGCACCCTTTCAGCGGCCCATTACAATGGCCAT'"}, {"d": "Returns plain strings", "t": "all(type(x) is str for x in rc_and_protein(\"ATGAAATAG\"))", "f": "Wrap each result in str(...)."}]}, {"id": "7.2", "title": "GC content of every record", "prompt": "<p>Write <code>gc_by_id(filename)<\/code> that reads <code>sequences.fasta<\/code> with <code>SeqIO<\/code> and returns a dictionary of record ID → GC percentage rounded to 1 decimal.<\/p>", "starter": "from Bio import SeqIO\nfrom Bio.SeqUtils import gc_fraction\n\ndef gc_by_id(filename):\n    # your code here\n    pass\n\nprint(gc_by_id(\"sequences.fasta\"))\n", "hint": "return {r.id: round(gc_fraction(r.seq) * 100, 1) for r in SeqIO.parse(filename, \"fasta\")}", "solution": "from Bio import SeqIO\nfrom Bio.SeqUtils import gc_fraction\n\ndef gc_by_id(filename):\n    return {r.id: round(gc_fraction(r.seq) * 100, 1) for r in SeqIO.parse(filename, \"fasta\")}\n\nprint(gc_by_id(\"sequences.fasta\"))\n", "tests": [{"d": "All three IDs", "c": "sorted(gc_by_id(\"sequences.fasta\"))", "e": "['sample_1', 'sample_2', 'sample_3']"}, {"d": "sample_2 GC%", "c": "gc_by_id(\"sequences.fasta\")[\"sample_2\"]", "e": "58.2"}, {"d": "sample_3 GC%", "c": "gc_by_id(\"sequences.fasta\")[\"sample_3\"]", "e": "48.5"}]}, {"id": "7.3", "title": "Protein profile", "prompt": "<p>Write <code>protein_profile(seq)<\/code> that returns a dictionary with keys <code>'length'<\/code>, <code>'mw'<\/code> (rounded to 1 decimal) and <code>'pI'<\/code> (rounded to 2 decimals), using <code>ProteinAnalysis<\/code>.<\/p>", "starter": "from Bio.SeqUtils.ProtParam import ProteinAnalysis\n\ndef protein_profile(seq):\n    # your code here\n    pass\n\nprint(protein_profile(\"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE\"))\n", "hint": "pa = ProteinAnalysis(seq); return {\"length\": len(seq), \"mw\": round(pa.molecular_weight(), 1), \"pI\": round(pa.isoelectric_point(), 2)}", "solution": "from Bio.SeqUtils.ProtParam import ProteinAnalysis\n\ndef protein_profile(seq):\n    pa = ProteinAnalysis(seq)\n    return {\"length\": len(seq),\n            \"mw\": round(pa.molecular_weight(), 1),\n            \"pI\": round(pa.isoelectric_point(), 2)}\n\nprint(protein_profile(\"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE\"))\n", "tests": [{"d": "Has the three keys", "t": "set(protein_profile(\"MKWV\")) == {\"length\", \"mw\", \"pI\"}"}, {"d": "Length", "c": "protein_profile(\"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE\")[\"length\"]", "e": "40"}, {"d": "Molecular weight", "t": "abs(protein_profile(\"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE\")[\"mw\"] - 4733.4) < 0.5"}, {"d": "Isoelectric point", "t": "abs(protein_profile(\"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE\")[\"pI\"] - 9.98) < 0.05"}]}, {"id": "7.4", "title": "Alignment score", "prompt": "<p>Write <code>global_score(a, b)<\/code> that returns the global alignment score of two sequences with match = 2, mismatch = −1 and gap = −2, using <code>PairwiseAligner<\/code>.<\/p>", "starter": "from Bio import Align\n\ndef global_score(a, b):\n    # your code here\n    pass\n\nprint(global_score(\"GATTACA\", \"GCATGCA\"))\n", "hint": "aligner = Align.PairwiseAligner(); set mode, match_score, mismatch_score and gap_score; return aligner.score(a, b).", "solution": "from Bio import Align\n\ndef global_score(a, b):\n    aligner = Align.PairwiseAligner()\n    aligner.mode = \"global\"\n    aligner.match_score = 2\n    aligner.mismatch_score = -1\n    aligner.gap_score = -2\n    return aligner.score(a, b)\n\nprint(global_score(\"GATTACA\", \"GCATGCA\"))\n", "tests": [{"d": "Identical sequences", "c": "global_score(\"ACGT\", \"ACGT\")", "e": "8.0"}, {"d": "GATTACA vs GCATGCA", "c": "global_score(\"GATTACA\", \"GCATGCA\")", "e": "5.0"}, {"d": "With a gap", "c": "global_score(\"GATTACAGATTACA\", \"GATCACAGTTACA\")", "e": "21.0"}]}, {"id": "7.5", "title": "Distance between residues", "prompt": "<p>Write <code>ca_distance(filename, res1, res2)<\/code> that returns the distance in ångströms between the α-carbons of two residues (by residue number) in chain A of the first model, rounded to 2 decimals. Use <code>mini.pdb<\/code>.<\/p>", "starter": "from Bio.PDB import PDBParser\n\ndef ca_distance(filename, res1, res2):\n    # your code here\n    pass\n\nprint(ca_distance(\"mini.pdb\", 1, 6))\n", "hint": "chain = PDBParser(QUIET=True).get_structure(\"s\", filename)[0][\"A\"]; return round(float(chain[res1][\"CA\"] - chain[res2][\"CA\"]), 2)", "solution": "from Bio.PDB import PDBParser\n\ndef ca_distance(filename, res1, res2):\n    chain = PDBParser(QUIET=True).get_structure(\"s\", filename)[0][\"A\"]\n    return round(float(chain[res1][\"CA\"] - chain[res2][\"CA\"]), 2)\n\nprint(ca_distance(\"mini.pdb\", 1, 6))\n", "tests": [{"d": "Residues 1 and 6", "c": "ca_distance(\"mini.pdb\", 1, 6)", "e": "8.66"}, {"d": "Residues 2 and 3", "c": "ca_distance(\"mini.pdb\", 2, 3)", "e": "3.83"}, {"d": "Same residue is 0", "c": "ca_distance(\"mini.pdb\", 4, 4)", "e": "0.0"}]}]}]</script>
+<script type="application/json" id="files">[{"name": "sequences.fasta", "text": ">sample_1 synthetic test sequence, forward strand\nCCATGGCTGAAACCAAAGGTCTGCGTGAAG\nCGTTTATTAAACTGGCGGAAGATCATTAAG\nG\n>sample_2 synthetic test sequence, GC-rich\nGGTTATGAAAGCGCTGGTTCTGCTGTTCGC\nGATGCTGGGTGCGTGCAGCTGGTGA\n>sample_3 synthetic test sequence, short\nATATTTAAATTATGCCCGGGCCCGGGTAGC\nCAT\n"}, {"name": "standards.csv", "text": "conc_ug_ml,abs595\n0,0.016\n125,0.109\n250,0.197\n500,0.404\n750,0.607\n1000,0.803\n"}, {"name": "kinetics.csv", "text": "substrate_mM,v1,v2,v3\n0.25,0.382,0.386,0.378\n0.5,0.675,0.687,0.672\n1,1.203,1.264,1.176\n2,1.82,1.903,1.893\n4,2.596,2.488,2.582\n8,3.289,3.028,3.141\n16,3.356,3.445,3.365\n32,3.859,3.698,3.938\n"}, {"name": "growth.csv", "text": "time_h,od600\n0.0,0.050\n0.5,0.073\n1.0,0.099\n1.5,0.152\n2.0,0.220\n2.5,0.309\n3.0,0.400\n3.5,0.547\n4.0,0.686\n4.5,0.845\n5.0,1.053\n5.5,1.131\n6.0,1.274\n6.5,1.403\n7.0,1.410\n7.5,1.481\n8.0,1.527\n8.5,1.550\n9.0,1.506\n9.5,1.579\n10.0,1.648\n10.5,1.515\n11.0,1.634\n11.5,1.601\n12.0,1.566\n"}, {"name": "assay.csv", "text": "condition,replicate,activity\ncontrol,1,10.41\ncontrol,2,9.96\ncontrol,3,10.40\ncontrol,4,10.86\ninhibitor_A,1,6.09\ninhibitor_A,2,6.62\ninhibitor_A,3,6.22\ninhibitor_A,4,6.58\ninhibitor_B,1,8.49\ninhibitor_B,2,8.85\ninhibitor_B,3,9.08\ninhibitor_B,4,9.74\n"}, {"name": "mini.pdb", "text": "ATOM      1  CA  ALA A   1       2.300   0.000   0.000  1.00 20.00           C\nATOM      2  CA  GLY A   2      -0.399   2.265   1.500  1.00 20.00           C\nATOM      3  CA  SER A   3      -2.161  -0.787   3.000  1.00 20.00           C\nATOM      4  CA  LYS A   4       1.150  -1.992   4.500  1.00 20.00           C\nATOM      5  CA  ASP A   5       1.762   1.478   6.000  1.00 20.00           C\nATOM      6  CA  PHE A   6      -1.762   1.478   7.500  1.00 20.00           C\nEND\n"}]</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COURSE = JSON.parse($("#course").textContent);
+const FILES = JSON.parse($("#files").textContent);
+const HARNESS = $("#harness").textContent;
+const SHORT = ["Basics", "Files", "Classes", "NumPy & pandas", "Plotting", "SciPy", "Biopython"];
+const TOTAL = COURSE.reduce((n, l) => n + l.problems.length, 0);
+const PLAY_START = `# Playground: try anything here. Your code is saved in this browser.
+from Bio.Seq import Seq
+import pandas as pd
+
+seq = Seq("ATGGCCATTGTAATGGGCCGCTGA")
+print(seq.translate(to_stop=True))
+
+df = pd.read_csv("assay.csv")
+print(df.groupby("condition")["activity"].mean().round(2))
+`;
+
+// ---------- saved state (this browser only)
+const KEY = "pybio.v1";
+let S = { code: {}, solved: {}, play: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300); };
+
+// ---------- Python worker
+const PY = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const WSRC = `importScripts("${PY}pyodide.js");
+let py, run;
+self.onmessage = async (e) => {
+  const m = e.data;
+  if (m.t === "init") {
+    try {
+      postMessage({t: "status", s: "Downloading Python (about 10 MB)"});
+      py = await loadPyodide({indexURL: "${PY}"});
+      postMessage({t: "status", s: "Starting Python"});
+      for (const f of m.files) py.FS.writeFile(f.name, f.data);
+      py.runPython(m.harness);
+      run = py.globals.get("_run");
+      postMessage({t: "ready"});
+    } catch (err) { postMessage({t: "fail", s: String(err)}); }
+  } else if (m.t === "file") {
+    py.FS.writeFile(m.name, m.data);
+  } else if (m.t === "run") {
+    try {
+      try { await py.loadPackagesFromImports(m.code, {messageCallback: s => postMessage({t: "status", s: s.replace(/\\.$/, "")}), errorCallback: () => {}}); } catch (err) {}
+      postMessage({t: "running", id: m.id});
+      const r = run(m.code, JSON.stringify(m.tests || []));
+      postMessage({t: "done", id: m.id, r: JSON.parse(r)});
+    } catch (err) {
+      postMessage({t: "done", id: m.id, r: {out: "", error: String(err), hint: null, tests: [], images: []}});
+    }
+  }
+};`;
+const uploads = [];
+let W = null, ready = false, failed = null, queue = [], active = null, timer = null, rid = 0;
+const statusEl = $("#status");
+const status = (t, c) => { statusEl.textContent = t; statusEl.className = "pill " + (c || ""); };
+
+function boot() {
+  ready = false; failed = null;
+  try {
+    W = new Worker(URL.createObjectURL(new Blob([WSRC], { type: "text/javascript" })));
+  } catch (e) { fail(String(e)); return; }
+  W.onmessage = onmsg;
+  W.onerror = e => fail(e.message || "worker error");
+  W.postMessage({ t: "init", harness: HARNESS, files: FILES.map(f => ({ name: f.name, data: f.text })).concat(uploads) });
+  status("Starting Python…");
+}
+function fail(msg) {
+  failed = msg; ready = false;
+  status("Python couldn't load", "bad");
+  const q = active ? [active, ...queue] : queue;
+  active = null; queue = [];
+  q.forEach(j => j.cb({ out: "", error: "Python couldn't start on this page: " + msg, hint: "Check your connection and reload the page.", tests: [], images: [] }));
+}
+function onmsg(e) {
+  const m = e.data;
+  if (m.t === "status") status(m.s + "…");
+  else if (m.t === "ready") { ready = true; status("Python ready", "ok"); next(); }
+  else if (m.t === "fail") fail(m.s);
+  else if (m.t === "running" && active && active.id === m.id) {
+    status("Running…");
+    clearTimeout(timer);
+    timer = setTimeout(() => stop(true), 45000);
+  } else if (m.t === "done") {
+    clearTimeout(timer);
+    const j = active; active = null;
+    status("Python ready", "ok");
+    if (j) j.cb(m.r);
+    next();
+  }
+}
+function next() {
+  if (!ready || active || !queue.length) return;
+  active = queue.shift();
+  W.postMessage({ t: "run", id: active.id, code: active.code, tests: active.tests });
+}
+function runPy(code, tests, cb) {
+  if (failed) { boot(); }
+  queue.push({ id: ++rid, code, tests, cb });
+  next();
+}
+function stop(timedOut) {
+  clearTimeout(timer);
+  if (W) W.terminate();
+  const j = active; active = null;
+  if (j) j.cb({ out: "", error: timedOut ? "Stopped: the code ran for more than 45 seconds." : "Stopped.",
+    hint: timedOut ? "Look for a loop that never ends, such as a while loop whose condition never becomes False." : null, tests: [], images: [] });
+  boot();
+}
+
+// ---------- editors
+function editor(host, code, onRun, onChange) {
+  if (window.CodeMirror) {
+    const cm = CodeMirror(host, {
+      value: code, mode: "python", lineNumbers: true, indentUnit: 4, tabSize: 4, matchBrackets: true, viewportMargin: Infinity,
+      extraKeys: {
+        "Ctrl-Enter": onRun, "Cmd-Enter": onRun, "Ctrl-/": "toggleComment", "Cmd-/": "toggleComment",
+        Tab: c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    "),
+        "Shift-Tab": c => c.indentSelection("subtract")
+      }
+    });
+    if (onChange) cm.on("change", () => onChange(cm.getValue()));
+    return { get: () => cm.getValue(), set: v => cm.setValue(v), refresh: () => cm.refresh() };
+  }
+  const ta = document.createElement("textarea");
+  ta.className = "fallback"; ta.value = code; ta.spellcheck = false;
+  ta.rows = Math.max(4, code.split("\n").length + 1);
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onRun(); }
+    else if (e.key === "Tab") { e.preventDefault(); ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end"); }
+  });
+  if (onChange) ta.addEventListener("input", () => onChange(ta.value));
+  host.appendChild(ta);
+  return { get: () => ta.value, set: v => { ta.value = v; }, refresh() {} };
+}
+
+function showResult(out, r, tests) {
+  let h = "";
+  if (r.out) h += `<pre>${esc(r.out)}</pre>`;
+  if (r.error) h += `<div class="err"><pre>${esc(r.error)}</pre>${r.hint ? `<p>${esc(r.hint)}</p>` : ""}</div>`;
+  (r.images || []).forEach(b => { h += `<img alt="Figure produced by your code" src="data:image/png;base64,${b.replace(/[^A-Za-z0-9+/=]/g, "")}">`; });
+  if (!h && !tests) h = `<p class="none">Ran with no output. Use print() to show values.</p>`;
+  if (tests && r.tests && r.tests.length) {
+    const n = r.tests.filter(t => t.ok).length, all = n === r.tests.length;
+    h += `<ul class="tests">${r.tests.map(t => `<li class="${t.ok ? "" : "no"}"><span>${esc(t.d)}</span>${!t.ok && t.why ? `<span class="why">${esc(t.why)}</span>` : ""}</li>`).join("")}</ul>`;
+    h += `<p class="verdict ${all ? "win" : ""}">${all ? "All checks passed. Solved!" : `${n} of ${r.tests.length} checks passed.`}</p>`;
+  }
+  out.innerHTML = h;
+}
+function running(out) {
+  out.innerHTML = `<div class="run"><span>Running…</span><button type="button">Stop</button></div>`;
+  out.querySelector("button").onclick = () => stop(false);
+}
+
+function cell(host, code, opts = {}) {
+  host.innerHTML = `<div class="ed"></div><div class="bar"><button type="button" class="go">Run</button><button type="button">Reset</button><span class="k">Ctrl+Enter to run</span></div><div class="out"></div>`;
+  const out = $(".out", host);
+  const go = () => { running(out); runPy(ed.get(), null, r => showResult(out, r)); };
+  const ed = editor($(".ed", host), code, go, opts.onChange);
+  const [run, reset] = host.querySelectorAll(".bar button");
+  run.onclick = go;
+  reset.onclick = () => { ed.set(opts.reset ? opts.reset() : code); out.innerHTML = ""; };
+  return ed;
+}
+
+// ---------- views
+function tabs(cur) {
+  $("#tabs").innerHTML = COURSE.map((l, i) => {
+    const n = l.problems.filter(p => S.solved[p.id]).length, full = n === l.problems.length;
+    return `<a href="#${l.id}" ${cur === l.id ? 'aria-current="page"' : ""}>${i + 1}. ${SHORT[i]} <small class="${full ? "full" : ""}">${n}/${l.problems.length}</small></a>`;
+  }).join("") + `<a href="#playground" ${cur === "playground" ? 'aria-current="page"' : ""}>Playground</a>`;
+  const done = Object.keys(S.solved).filter(k => S.solved[k]).length;
+  $("#solved").textContent = done;
+  $("#solvedOf").textContent = `of ${TOTAL} problems solved`;
+  $("#bar").style.width = (done / TOTAL * 100) + "%";
+  const a = $("#tabs a[aria-current]");
+  if (a) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function lesson(l, idx) {
+  const heads = l.blocks.filter(b => b[0] === "h").map(b => b[1]);
+  let body = "", hi = 0;
+  l.blocks.forEach((b, i) => {
+    if (b[0] === "h") body += `<h3 id="${l.id}-s${hi++}">${esc(b[1])}</h3>`;
+    else if (b[0] === "p") body += b[1].includes("<table") ? `<div class="tw">${b[1]}</div>` : b[1];
+    else if (b[0] === "ex") body += `<div class="cell" data-ex="${i}"></div>`;
+    else if (b[0] === "code") body += `<div class="cell static"><div class="cap"><span>${esc(b[2])}</span><button type="button" data-copy="${i}">Copy</button></div><pre>${esc(b[1])}</pre></div>`;
+  });
+  const prev = COURSE[idx - 1], nxt = COURSE[idx + 1];
+  $("#main").innerHTML = `
+  <section class="lhead band"><div class="in">
+    <div><p class="num">Lesson ${idx + 1} of ${COURSE.length}</p><h2>${esc(l.title)}</h2><p class="sub">${esc(l.sub)}</p></div>
+    <ul class="toc">${heads.map((h, i) => `<li><a href="#${l.id}" data-jump="${l.id}-s${i}">${esc(h)}</a></li>`).join("")}<li class="pr"><a href="#${l.id}" data-jump="practice">Practice: ${l.problems.length} problems</a></li></ul>
+  </div></section>
+  <article class="body band"><div class="in">${body}</div></article>
+  <section class="practice band" id="practice"><div class="in">
+    <h2>Practice</h2>
+    <p>Write your code in each editor, then press <b>Run &amp; check</b>. Your code is saved in this browser as you type.</p>
+    ${l.problems.map(p => `<div class="prob" id="p${p.id.replace(".", "-")}"></div>`).join("")}
+    <div class="pager">${prev ? `<a href="#${prev.id}"><small>Previous</small>${esc(prev.title)}</a>` : "<span></span>"}${nxt ? `<a class="nx" href="#${nxt.id}"><small>Next</small>${esc(nxt.title)}</a>` : `<a class="nx" href="#playground"><small>Next</small>Playground</a>`}</div>
+  </div></section>`;
+  document.querySelectorAll("[data-ex]").forEach(h => cell(h, l.blocks[+h.dataset.ex][1]));
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(l.blocks[+b.dataset.copy][1]); b.textContent = "Copied"; } catch (e) { b.textContent = "Copy failed"; }
+    setTimeout(() => b.textContent = "Copy", 1500);
+  });
+  document.querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  l.problems.forEach(p => problem(document.getElementById("p" + p.id.replace(".", "-")), p, l));
+}
+
+function problem(host, p, l) {
+  const tag = () => S.solved[p.id] ? `<span class="tag won">Solved ✓</span>` : `<span class="tag">Not solved yet</span>`;
+  host.innerHTML = `<div class="ph"><h3><span>${esc(p.id)}</span>${esc(p.title)}</h3>${tag()}</div>
+    <div class="prompt">${p.prompt}</div>
+    <div class="cell"><div class="ed"></div>
+      <div class="bar"><button type="button" class="go">Run &amp; check</button><button type="button">Hint</button><button type="button">Show solution</button><button type="button">Reset</button><span class="k">Ctrl+Enter</span></div>
+      <div class="out"></div></div>
+    <div class="extra" hidden></div>`;
+  const out = $(".out", host), extra = $(".extra", host);
+  const check = () => {
+    running(out);
+    runPy(ed.get(), p.tests, r => {
+      showResult(out, r, true);
+      if (!r.error && r.tests.length && r.tests.every(t => t.ok) && !S.solved[p.id]) {
+        S.solved[p.id] = true; save();
+        $(".tag", host).outerHTML = tag();
+        tabs(l.id);
+      }
+    });
+  };
+  const ed = editor($(".ed", host), S.code[p.id] ?? p.starter, check, v => { S.code[p.id] = v; save(); });
+  const [run, hint, sol, reset] = host.querySelectorAll(".bar button");
+  run.onclick = check;
+  hint.onclick = () => {
+    const open = !extra.hidden && extra.dataset.k === "hint";
+    extra.hidden = open; extra.dataset.k = "hint";
+    extra.innerHTML = `<b>Hint.</b> ${esc(p.hint)}`;
+    hint.textContent = open ? "Hint" : "Hide hint";
+  };
+  let armed = false;
+  sol.onclick = () => {
+    if (!armed && !S.solved[p.id]) { armed = true; sol.textContent = "Sure? Click again"; setTimeout(() => { armed = false; sol.textContent = "Show solution"; }, 3000); return; }
+    armed = false; sol.textContent = "Show solution";
+    extra.hidden = false; extra.dataset.k = "sol";
+    extra.innerHTML = `<b>One possible solution.</b> Compare it with yours; there's usually more than one right answer.<pre>${esc(p.solution)}</pre><div class="row"><button type="button">Put it in the editor</button><button type="button">Close</button></div>`;
+    const [put, close] = extra.querySelectorAll("button");
+    put.onclick = () => { ed.set(p.solution); extra.hidden = true; };
+    close.onclick = () => { extra.hidden = true; };
+    hint.textContent = "Hint";
+  };
+  reset.onclick = () => {
+    if (reset.dataset.armed) { ed.set(p.starter); delete S.code[p.id]; save(); out.innerHTML = ""; reset.textContent = "Reset"; delete reset.dataset.armed; return; }
+    reset.dataset.armed = 1; reset.textContent = "Erase your code?";
+    setTimeout(() => { reset.textContent = "Reset"; delete reset.dataset.armed; }, 3000);
+  };
+}
+
+function playground() {
+  $("#main").innerHTML = `
+  <section class="lhead band"><div class="in"><div><p class="num">Free practice</p><h2>Playground</h2><p class="sub">Write and run anything. NumPy, pandas, matplotlib, SciPy and Biopython load automatically when you import them. Files you upload are available to open by name until you reload the page.</p></div></div></section>
+  <section class="play band" style="padding-top:0"><div class="in">
+    <div class="cell" id="pg"></div>
+    <aside class="files"><h3>Sample files</h3>
+      <ul id="flist"></ul>
+      <pre id="fview" hidden></pre>
+      <label>Upload your own data file (CSV, FASTA, TXT…)<br><input type="file" id="up"></label>
+      <p class="note">Uploaded files stay in this browser tab only. Sample data is made up for practice.</p>
+    </aside>
+  </div></section>`;
+  cell($("#pg"), S.play ?? PLAY_START, { onChange: v => { S.play = v; save(); }, reset: () => { S.play = null; save(); return PLAY_START; } });
+  const list = () => {
+    $("#flist").innerHTML = FILES.concat(uploads.map(u => ({ name: u.name, text: null, size: u.data.length }))).map((f, i) =>
+      `<li><button type="button" data-f="${i}"><span>${esc(f.name)}</span><small>${f.text != null ? f.text.split("\n").length - 1 + " lines" : Math.ceil(f.size / 1024) + " KB uploaded"}</small></button></li>`).join("");
+    document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => {
+      const all = FILES.concat(uploads), f = all[+b.dataset.f], v = $("#fview");
+      v.hidden = false;
+      v.textContent = f.text != null ? f.text : new TextDecoder().decode(f.data.slice(0, 20000));
+    });
+  };
+  list();
+  $("#up").onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const name = f.name.replace(/[^\w.\-]/g, "_");
+    const data = new Uint8Array(await f.arrayBuffer());
+    const i = uploads.findIndex(u => u.name === name);
+    if (i >= 0) uploads[i] = { name, data }; else uploads.push({ name, data });
+    if (ready && W) W.postMessage({ t: "file", name, data });
+    list();
+  };
+}
+
+function route() {
+  const id = location.hash.slice(1);
+  const idx = COURSE.findIndex(l => l.id === id);
+  if (id === "playground") { tabs("playground"); playground(); }
+  else { const i = idx >= 0 ? idx : 0; tabs(COURSE[i].id); lesson(COURSE[i], i); }
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
+const start = data => {
+  if (data && data.code) Object.assign(S, data);
+  route();
+  boot();
+};
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
