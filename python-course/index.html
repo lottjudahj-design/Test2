@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python for biochemists</title>
-<meta name="claude:search" content="An interactive Python course for biochemistry students who already know Java, in eight lessons from basic syntax to NumPy, pandas, matplotlib, SciPy, Biopython and 3D molecules. After each section a quick check or coding exercise unlocks the next part, and lessons end with practice problems, all in a code editor that runs real Python in the browser and checks answers automatically. It looks like a clean scientific textbook with live code cells, similar to a Jupyter notebook or an online coding tutorial.">
+<meta name="claude:search" content="An interactive Python course for biochemistry students who already know Java, in eight lessons from basic syntax to NumPy, pandas, matplotlib, SciPy, Biopython and 3D molecules. After each section a quick check or coding exercise unlocks the next part, and lessons end with practice problems, all in a code editor that runs real Python in the browser and checks answers automatically. It looks like a clean scientific textbook with live code cells, similar to a Jupyter notebook or an online coding tutorial, with links to a Google Colab version of each lesson.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -38,6 +38,8 @@ header.top{background:var(--blueband);color:#fff;padding-block:clamp(20px,3vw,32
 header.top .in{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
 header.top h1{font:700 clamp(32px,5vw,48px)/1.05 Literata,Georgia,serif;margin:0}
 header.top p{margin:8px 0 0;max-width:60ch;color:#d6e4f2;font-size:16px}
+header.top a{color:#fff;font-weight:600}
+.lhead .colab{display:inline-block;margin-top:12px;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:8px 0}
 .meter{font:500 14px/1.4 Inter,system-ui,sans-serif;min-width:240px;flex:0 1 320px}
 .meter b{font:700 28px/1 Literata,Georgia,serif;margin-right:6px}
 .track{height:8px;background:rgba(255,255,255,.22);border-radius:4px;margin:10px 0 8px;overflow:hidden}
@@ -166,7 +168,7 @@ section.practice>.in>p{margin:0 0 8px;color:var(--soft);max-width:70ch}
   <div class="in">
     <div>
       <h1>Python for biochemists</h1>
-      <p>Eight lessons from Java habits to Biopython and 3D molecules. Read a section, then solve the exercise right after it to unlock the next part. Every code cell runs real Python in your browser. Open this file in Chrome, Edge or Firefox; it needs an internet connection the first time each library loads.</p>
+      <p>Eight lessons from Java habits to Biopython and 3D molecules. Read a section, then solve the exercise right after it to unlock the next part. Every code cell runs real Python in your browser. Open this file in Chrome, Edge or Firefox; it needs an internet connection the first time each library loads. Prefer Google Colab? <a href="https://github.com/lottjudahj-design/Test2/tree/ccr-c63c5f56-b09g8f/python-course/colab" target="_blank" rel="noopener">Open the Colab version</a>.</p>
     </div>
     <div class="meter" aria-live="polite">
       <div><b id="solved">0</b><span id="solvedOf">exercises solved</span></div>
@@ -557,7 +559,7 @@ function lesson(l, idx) {
   const prev = COURSE[idx - 1], nxt = COURSE[idx + 1];
   $("#main").innerHTML = `
   <section class="lhead band"><div class="in">
-    <div><p class="num">Lesson ${idx + 1} of ${COURSE.length}</p><h2>${esc(l.title)}</h2><p class="sub">${esc(l.sub)}</p></div>
+    <div><p class="num">Lesson ${idx + 1} of ${COURSE.length}</p><h2>${esc(l.title)}</h2><p class="sub">${esc(l.sub)}</p><a class="colab" href="https://colab.research.google.com/github/lottjudahj-design/Test2/blob/ccr-c63c5f56-b09g8f/python-course/colab/lesson-${idx + 1}.ipynb" target="_blank" rel="noopener">Open this lesson in Google Colab</a></div>
     <ul class="toc">${heads.map((h, i) => `<li><a href="#${l.id}" data-jump="${l.id}-s${i}">${esc(h)}</a></li>`).join("")}<li class="pr"><a href="#${l.id}" data-jump="practice">Challenges: ${l.problems.length} problems</a></li></ul>
   </div></section>
   <article class="body band"><div class="in">${segs.map((s, k) => `<div class="seg" data-seg="${k}">${s}</div>`).join("")}</div></article>
